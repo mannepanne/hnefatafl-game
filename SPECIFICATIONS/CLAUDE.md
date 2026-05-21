@@ -123,21 +123,21 @@ Development is organised into eight sequential phases mapped to three shippable 
 
 ### v0.1 — Anonymous play
 
-1. **[01-foundation.md](./01-foundation.md)** — 3–5 days
+1. **[01-foundation.md](./ARCHIVE/01-foundation.md)** ✓ complete
    Worker + Vite + D1 + KV scaffolding. Production domain `hnefatafl.hultberg.org` live with placeholder page. No game logic.
 
-2. **[02-game-engine-and-ai.md](./02-game-engine-and-ai.md)** — 5–8 days
+2. **[02-game-engine-and-ai.md](./ARCHIVE/02-game-engine-and-ai.md)** ✓ complete
    Pure-TypeScript engine + AI in `src/shared/game/`. 100%-tested. Includes replay parity tests against the prototype.
 
-3. **[03-3d-board-and-gameplay-loop.md](./03-3d-board-and-gameplay-loop.md)** — 7–10 days
-   3D board, gameplay loop, menu/game/rules/privacy pages, anonymous-games counter. **v0.1 ships at the end of this phase.**
+3. **[03-3d-board-and-gameplay-loop.md](./ARCHIVE/03-3d-board-and-gameplay-loop.md)** ✓ complete
+   3D board, gameplay loop, menu/game/rules/privacy pages, anonymous-games counter. **v0.1 shipped.**
 
 ### v0.2 — Accounts
 
 4. **[04-d1-schema-and-anonymous-stats.md](./ARCHIVE/04-d1-schema-and-anonymous-stats.md)** ✓ complete
    D1 schema (`game_results`, `leaderboard_profiles`, `site_stats`). Anonymous counter migrated from KV to D1.
 
-5. **[05-magic-link-auth.md](./05-magic-link-auth.md)** ✓ complete
+5. **[05-magic-link-auth.md](./ARCHIVE/05-magic-link-auth.md)** ✓ complete
    Magic-link sign-in, `Emailer` interface with two providers, per-user game results. **v0.2 shipped.**
 
 ### v1.0 — Full game
@@ -151,7 +151,7 @@ Development is organised into eight sequential phases mapped to three shippable 
 8. **[08-admin-and-contact.md](./08-admin-and-contact.md)** — *stub spec*
    Admin panel, contact form, Turnstile, final feature-parity sweep. **v1.0 ships at the end of this phase.**
 
-**Stub specs (Phases 5–8)** are intentionally light. Each gets re-drafted in full using [`00-TEMPLATE-phase.md`](./00-TEMPLATE-phase.md) when its turn comes — details would go stale before then.
+**Stub specs (Phases 6–8)** are intentionally light. Each gets re-drafted in full using [`00-TEMPLATE-phase.md`](./00-TEMPLATE-phase.md) when its turn comes — details would go stale before then.
 
 ### Supporting documentation
 
