@@ -5,6 +5,8 @@ import { Hono } from "hono";
 import { health } from "./routes/health";
 import { stats } from "./routes/stats";
 import { auth } from "./routes/auth";
+import { games } from "./routes/games";
+import { profile } from "./routes/profile";
 import { csrfMiddleware } from "./middleware/csrf";
 import { sessionMiddleware } from "./middleware/session";
 import type { SessionUser } from "./middleware/session";
@@ -17,6 +19,8 @@ api.use("*", (c, next) => csrfMiddleware(c.env.APP_URL)(c, next));
 api.route("/", health);
 api.route("/", stats);
 api.route("/", auth);
+api.route("/", games);
+api.route("/", profile);
 
 const app = new Hono<{ Bindings: Env }>();
 app.route("/api", api);

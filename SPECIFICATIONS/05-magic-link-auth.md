@@ -470,6 +470,18 @@ See [technical-debt.md](../REFERENCE/technical-debt.md) for full tracker.
 
 ---
 
+## Implementation chunks
+
+Phase 5 was split into three PRs:
+
+| Chunk | PR | Scope |
+|---|---|---|
+| 1 | #15 | D1 migration (`0002_phase5_auth_schema.sql`), Emailer interface + CloudflareEmailer + ResendEmailer + DevEmailer, session cookie helpers |
+| 2 | #17 | Auth routes (request-link, verify, sign-out), CSRF middleware, session middleware, SignInPage, anonymous sign-in prompt in MenuPage |
+| 3 | #18 | `POST /api/games`, `DELETE /api/profile/me`, `GET /api/auth/me`, UserMenu component, game-result recording in GamePage, privacy policy v0.2 |
+
+---
+
 ## Related documentation
 
 - [Root CLAUDE.md](../CLAUDE.md) — project navigation

@@ -1,9 +1,11 @@
 // ABOUT: Top-level React component — state-machine SPA router.
 // ABOUT: Navigation is a single AppView union; no router library needed.
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { Side, Difficulty } from '@/shared/game/types';
 import { type AppView, isPlaceholderView } from '@/client/state/appView';
+import type { CurrentUser } from '@/client/lib/api';
+import { fetchCurrentUser } from '@/client/lib/api';
 import MenuPage from '@/client/pages/MenuPage';
 import GamePage from '@/client/pages/GamePage';
 import RulesPage from '@/client/pages/RulesPage';
@@ -27,6 +29,13 @@ export function App() {
   const [view, setView] = useState<AppView>(getInitialView);
   const [gameConfig, setGameConfig] = useState<GameConfig>({ side: 'defenders', difficulty: 'karl' });
   const [gameKey, setGameKey] = useState(0);
+  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
+
+  useEffect(() => {
+    fetchCurrentUser()
+      .then(user => setCurrentUser(user))
+      .catch(() => setCurrentUser(null));
+  }, []);
 
   const handleStartGame = (side: Side, difficulty: Difficulty) => {
     setGameConfig({ side, difficulty });
@@ -40,6 +49,7 @@ export function App() {
         key={gameKey}
         playerSide={gameConfig.side}
         difficulty={gameConfig.difficulty}
+        currentUser={currentUser}
         onBackToMenu={() => setView('menu')}
       />
     );
@@ -63,10 +73,12 @@ export function App() {
 
   return (
     <MenuPage
+      currentUser={currentUser}
       onStartGame={handleStartGame}
       onShowRules={() => setView('rules')}
       onShowPrivacy={() => setView('privacy')}
       onSignIn={() => setView('signin')}
+      onSignedOut={() => setCurrentUser(null)}
     />
   );
 }

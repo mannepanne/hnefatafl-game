@@ -124,6 +124,21 @@ auth.get("/auth/verify", async (c) => {
   return c.redirect(c.env.APP_URL);
 });
 
+auth.get("/auth/me", async (c) => {
+  const user = c.var.user;
+  if (!user) return c.json({ error: "unauthenticated" }, 401);
+
+  const row = await c.env.DB.prepare(
+    "SELECT display_name FROM leaderboard_profiles WHERE user_id = ?",
+  )
+    .bind(user.userId)
+    .first<{ display_name: string }>();
+
+  if (!row) return c.json({ error: "unauthenticated" }, 401);
+
+  return c.json({ userId: user.userId, displayName: row.display_name });
+});
+
 auth.post("/auth/sign-out", async (c) => {
   const secure = new URL(c.req.url).protocol === "https:";
   setCookie(c, COOKIE_NAME, "", {

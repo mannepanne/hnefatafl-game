@@ -1,9 +1,10 @@
-// ABOUT: Integration tests for magic-link auth routes: request-link, verify, sign-out.
+// ABOUT: Integration tests for magic-link auth routes: request-link, verify, sign-out, me.
 // ABOUT: Uses SELF (real Worker) + D1/KV bindings from cloudflare:test.
 
 import { SELF, env, applyD1Migrations } from "cloudflare:test";
 import { describe, it, expect, beforeAll, beforeEach } from "vitest";
 import { phase5Migrations } from "../helpers/migrations";
+import { createSession } from "@/worker/auth/session";
 
 // Tests hit the worker at https://example.com (cloudflare:test default).
 // APP_URL in wrangler.toml is https://hnefatafl.hultberg.org — redirects go there.
@@ -202,6 +203,44 @@ describe("GET /api/auth/verify", () => {
     });
     expect(res.status).toBe(302);
     expect(res.headers.get("Location")).toContain("error=invalid");
+  });
+});
+
+describe("GET /api/auth/me", () => {
+  const ME_USER_ID = "me-test-user-001";
+  const ME_EMAIL = "me@verify-test.com";
+  const ME_URL = `${BASE}/api/auth/me`;
+
+  beforeAll(async () => {
+    await applyD1Migrations(env.DB, phase5Migrations);
+  });
+
+  beforeEach(async () => {
+    await env.DB.prepare("DELETE FROM leaderboard_profiles WHERE user_id = ?")
+      .bind(ME_USER_ID)
+      .run();
+    await env.DB.prepare(
+      "INSERT INTO leaderboard_profiles (user_id, email, display_name) VALUES (?, ?, ?)",
+    )
+      .bind(ME_USER_ID, ME_EMAIL, "metest")
+      .run();
+  });
+
+  it("returns 401 with no session cookie", async () => {
+    const res = await SELF.fetch(ME_URL);
+    expect(res.status).toBe(401);
+  });
+
+  it("returns userId and displayName for an authenticated user", async () => {
+    const secret = (env as unknown as { SESSION_SECRET: string }).SESSION_SECRET;
+    const token = await createSession(ME_USER_ID, secret);
+    const res = await SELF.fetch(ME_URL, {
+      headers: { Cookie: `hs=${token}` },
+    });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { userId: string; displayName: string };
+    expect(body.userId).toBe(ME_USER_ID);
+    expect(body.displayName).toBe("metest");
   });
 });
 
