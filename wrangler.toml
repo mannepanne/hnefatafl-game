@@ -25,6 +25,8 @@ name = "SEND_EMAIL"
 EMAIL_PROVIDER = "cloudflare"
 APP_URL = "https://hnefatafl.hultberg.org"
 FROM_EMAIL = "noreply@hnefatafl.hultberg.org"
+# SESSION_SECRET must be set via `wrangler secret put SESSION_SECRET` in production.
+# For local dev, add SESSION_SECRET to .dev.vars (gitignored) — see .dev.vars.example.
 
 [observability]
 enabled = true

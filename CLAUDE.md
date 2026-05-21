@@ -40,7 +40,7 @@ When asked to remember anything, add project memory in this CLAUDE.md (project r
 
 **Key integrations:** none external. Everything runs on Cloudflare. See ADR [2026-05-12-cloudflare-only-stack.md](./REFERENCE/decisions/2026-05-12-cloudflare-only-stack.md).
 
-**Current status:** Phase 4 (D1 schema + anonymous stats) complete. Phase 5 (magic-link auth) is next.
+**Current status:** Phase 5 (magic-link auth) in progress — Chunk 2 of 3 (auth routes + CSRF + sign-in UI) shipped in PR #17.
 
 ## Implementation phases
 
@@ -53,16 +53,16 @@ Eight phases mapped to three shippable milestones:
 
 **v0.2 — Accounts**
 4. [04-d1-schema-and-anonymous-stats.md](./SPECIFICATIONS/ARCHIVE/04-d1-schema-and-anonymous-stats.md) — D1 schema, anonymous counter migrated from KV ✓
-5. [05-magic-link-auth.md](./SPECIFICATIONS/05-magic-link-auth.md) — Magic-link authentication, v0.2 ships (stub spec)
+5. [05-magic-link-auth.md](./SPECIFICATIONS/05-magic-link-auth.md) — Magic-link authentication, v0.2 ships (Chunk 2 of 3 in progress)
 
 **v1.0 — Full game**
 6. [06-leaderboard-and-profile.md](./SPECIFICATIONS/06-leaderboard-and-profile.md) — Leaderboard + profile pages (stub spec)
 7. [07-r2-textured-pieces.md](./SPECIFICATIONS/07-r2-textured-pieces.md) — R2-hosted textured piece style (stub spec)
 8. [08-admin-and-contact.md](./SPECIFICATIONS/08-admin-and-contact.md) — Admin panel + contact form, v1.0 ships (stub spec)
 
-**Phases 5–8 are stubs.** They capture shape and dependencies; each gets re-drafted in full when its turn comes, using [`SPECIFICATIONS/00-TEMPLATE-phase.md`](./SPECIFICATIONS/00-TEMPLATE-phase.md).
+**Phases 6–8 are stubs.** They capture shape and dependencies; each gets re-drafted in full when its turn comes, using [`SPECIFICATIONS/00-TEMPLATE-phase.md`](./SPECIFICATIONS/00-TEMPLATE-phase.md).
 
-**Current phase:** Phase 5 (magic-link auth) — not yet started.
+**Current phase:** Phase 5 (magic-link auth) — Chunk 2 of 3. Chunk 3 (verified-user game recording + profile stub) is next.
 
 ### SPECIFICATIONS/
 - Numbered phase files (active work-in-progress)
