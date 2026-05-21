@@ -1,324 +1,212 @@
-# Testing Strategy
+# Testing strategy
 
 **When to read this:** Writing tests, setting up test coverage, or implementing TDD workflow.
 
-**Related Documents:**
-- [CLAUDE.md](./../CLAUDE.md) - Project navigation index
-- [CLAUDE.md](./../.claude/CLAUDE.md) - Collaboration principles (testing section)
-- [pr-review-workflow.md](./pr-review-workflow.md) - PR review process
+**Related documents:**
+- [CLAUDE.md](./../CLAUDE.md) — Project navigation index
+- [pr-review-workflow.md](./pr-review-workflow.md) — PR review process
 
 ---
 
-## Philosophy: Tests as Development Guardrails
+## Philosophy
 
-**Inspired by:** [OpenAI's Harness Engineering](https://openai.com/index/harness-engineering/) approach to agent-driven development.
+Tests serve dual purposes:
 
-Tests in this project serve dual purposes:
+1. **Validation** — verify code works correctly
+2. **Directional context** — guide AI agents on what to build and how
 
-1. **Validation** - Verify code works correctly (traditional testing)
-2. **Directional Context** - Guide AI agents on what to build and how to build it
-
-When making changes, tests should:
-- Immediately signal if changes break existing functionality
-- Provide clear context about what each component should do
-- Act as executable specifications
-- Make it obvious when a change is going in the wrong direction
+Write tests first (TDD). Tests are living specifications — before writing implementation, define what should happen in the happy path and what should happen in error cases.
 
 ---
 
-## Testing principles
+## Test framework
 
-### 1. Tests Define Expected Behavior
+**Runner:** [Vitest](https://vitest.dev/) with three pools configured in `vitest.config.ts`.
 
-Tests are **living specifications**. Before writing implementation:
-- Define what should happen in the happy path
-- Define what should happen when things go wrong
-- Specify constraints and validations
-
-### 2. High Coverage Goal
-
-Target: 95%+ lines/functions/statements, 90%+ branches
-
-Why high coverage?
-- Agents need clear examples of how code should behave
-- Untested code is unclear about its purpose
-- Coverage gaps indicate missing specifications
-
-### 3. Tests Fail Fast with Clear Messages
-
-When tests fail, error messages should explain:
-- **What** was expected
-- **What** actually happened
-- **Where** to look (file:line references)
-- **Why** it might have failed
-
-### 4. Test Organization Mirrors Code Structure
-
-```
-src/
-  utils/format.ts
-  api/reader.ts
-
-tests/
-  utils/format.test.ts
-  api/reader.test.ts
-```
-
-Easy to find relevant tests when modifying code.
-
-### 5. Tests Are Self-Contained
-
-Each test should:
-- Set up its own fixtures and data
-- Clean up after itself
-- Not depend on other tests
-- Be runnable in isolation
-
----
-
-## Testing Framework
-
-**Test Runner:** [Vitest](https://vitest.dev/)
-- Fast, modern, TypeScript-first
-- Great DX with watch mode and coverage
-- Works well with Next.js and Cloudflare Workers
-- Supports ES modules natively
-
-**Mocking:** Vitest built-in mocking + custom mocks for external services
-
-**Coverage:** Vitest with v8 coverage provider
-
-### Setup
+**Commands:**
 ```bash
-npm install -D vitest @vitest/coverage-v8
+bun run test           # Run all three pools
+bun run test:watch     # Watch mode
+bun run test:coverage  # Coverage report (see known issue below)
+bun run typecheck      # tsc --noEmit
 ```
 
-Configuration in `vitest.config.ts`
+> **Critical:** use `bun run test`, NOT `bun test`. `bun test` invokes Bun's own test runner, which ignores the Vitest config and fails silently on Workers tests.
 
 ---
 
-## Test Categories
+## Three pools
 
-### 1. Unit Tests
+### 1. `worker` — Cloudflare Workers runtime
 
-Test individual functions and utilities in isolation.
+**Config:** `@cloudflare/vitest-pool-workers` plugin, `wrangler.test.toml`
+**Files:** `tests/worker/**/*.test.ts`
+**Runtime:** `workerd` (the real Cloudflare Workers runtime via Miniflare)
+**What it covers:** Hono route handlers, auth, session middleware, CSRF middleware, D1 queries, KV operations, email sending
 
-**Example scope:**
-- Date formatting utilities
-- Input validation functions
-- String manipulation (slug generation)
-- Data transformations
+Workers tests get real D1 and KV bindings (backed by Miniflare's in-memory state). No mocking of the database layer — tests hit a real SQLite schema. This means:
 
-**Example:**
-```typescript
-// tests/utils/slugGeneration.test.ts
-import { describe, it, expect } from 'vitest';
-import { generateSlug } from '@/utils/slugGeneration';
-
-describe('generateSlug', () => {
-  it('converts title to lowercase with hyphens', () => {
-    expect(generateSlug('Hello World')).toBe('hello-world');
-  });
-
-  it('removes special characters', () => {
-    expect(generateSlug('Hello, World!')).toBe('hello-world');
-  });
-});
-```
-
-### 2. Integration Tests
-
-Test how components work together.
-
-**Example scope:**
-- API route handlers with mocked external services
-- Database operations with test database
-- Authentication flow with mocked email service
-- Summary generation with mocked Perplexity API
-
-**Example:**
-```typescript
-// tests/api/reader.test.ts
-import { describe, it, expect, vi } from 'vitest';
-import { fetchUnreadItems } from '@/api/reader';
-
-describe('fetchUnreadItems', () => {
-  it('fetches items from Reader API', async () => {
-    // Mock Reader API
-    global.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({ results: [...] })
-    });
-
-    const items = await fetchUnreadItems('test-token');
-    expect(items).toHaveLength(5);
-  });
-});
-```
-
-### 3. End-to-End Tests
-
-Test complete user workflows.
-
-**Example scope:**
-- User can log in via magic link
-- User can sync Reader and view summaries
-- User can rate and archive items
-- Archived items sync back to Reader
-
----
-
-## Test-Driven Development Workflow
-
-### For New Features
-1. **Write failing tests first** - Define expected behavior
-2. **Implement minimum code** - Make tests pass
-3. **Refactor** - Improve code while keeping tests green
-4. **Verify coverage** - Ensure new code is well-tested
-
-### For Bug Fixes
-1. **Write failing test** - Reproduce the bug
-2. **Fix the bug** - Make test pass
-3. **Add edge case tests** - Prevent regression
-
-### For Refactoring
-1. **Verify existing tests pass** - Baseline
-2. **Refactor code** - Change implementation
-3. **Tests still pass** - Behavior unchanged
-4. **Coverage maintained** - No gaps introduced
-
----
-
-## Mocking Strategy
-
-### What to Mock
-
-**External Services:**
-- Readwise Reader API
-- Perplexity API
-- Supabase (use in-memory for tests or test database)
-- Resend email service
-
-### What NOT to Mock
-
-**Core Logic:**
-- Business logic and calculations
-- Input validation
-- Data transformations
-- Utility functions
-
-Mocking core logic defeats the purpose of testing.
-
-### Mock Implementations
-
-Create reusable mocks in `tests/mocks/`:
+- `env.DB` is a real D1 database with the schema from `wrangler.test.toml`
+- `env.KV` is a real KV namespace
+- Tests can use `env.DB.prepare(...).run()` for setup and teardown
+- Session cookies: import `createSession` from `@/worker/auth/session` and mint them with `env.SESSION_SECRET`
 
 ```typescript
-// tests/mocks/reader.ts
-export function createMockReaderAPI() {
-  return {
-    fetchUnread: vi.fn(async () => ({ results: [] })),
-    archiveItem: vi.fn(async () => ({ success: true }))
-  };
+// How to mint a session cookie in a worker test
+async function makeSessionCookie(): Promise<string> {
+  const secret = (env as unknown as { SESSION_SECRET: string }).SESSION_SECRET;
+  const token = await createSession(TEST_USER_ID, secret);
+  return `hs=${token}`;
 }
 ```
 
----
+**Current test files:**
+- `auth.test.ts` — magic-link request/verify/sign-out/me routes
+- `csrf.test.ts` — CSRF middleware
+- `d1-binding.test.ts` — D1 connectivity smoke test
+- `email.test.ts` — Emailer interface + dev/cloudflare/resend providers
+- `fallthrough.test.ts` — SPA fallthrough routing
+- `games.test.ts` — POST /api/games (game result recording)
+- `health.test.ts` — GET /api/health
+- `kv-binding.test.ts` — KV connectivity smoke test
+- `profile.test.ts` — DELETE /api/profile/me (account deletion + cascade)
+- `session.test.ts` — session middleware (cookie read, HMAC verify, sliding refresh)
+- `stats.test.ts` — GET/POST /api/stats/anonymous-games
+- `token.test.ts` — magic-link token helpers (generate, store, consume)
 
-## Coverage Requirements
+### 2. `shared` — Node environment
 
-**Overall Target:** 95%+ statements/functions/lines, 90%+ branches
+**Config:** standard Vitest, `environment: "node"`
+**Files:** `tests/shared/**/*.test.ts`
+**What it covers:** Pure TypeScript — game engine, AI, session crypto helpers
 
-**Per-File Requirements:**
-- Utils: 95%+ all metrics
-- API clients: 90%+ all metrics
-- UI components: 85%+ all metrics
+No browser or Worker APIs. Use this pool for anything in `src/shared/`.
 
-**Allowed Exceptions:**
-- Type definition files (no executable code)
-- Configuration files
-- Explicitly marked `/* istanbul ignore */` with explanation
+**Current test files:**
+- `tests/shared/game/` — engine logic, AI difficulty, capture rules, win conditions, reference positions, performance (opt-in)
 
-### Coverage Reporting
+### 3. `client` — jsdom environment
 
-```bash
-npm run test:coverage
-```
+**Config:** standard Vitest, `environment: "jsdom"`, `setupFiles: ["tests/client/setup.ts"]`
+**Files:** `tests/client/**/*.test.ts`
+**What it covers:** React hooks, components, client state
 
-Outputs:
-- Terminal summary
-- HTML report in `coverage/index.html`
-
----
-
-## CI/CD Integration
-
-### Pre-Commit
-```bash
-npm test           # All tests must pass
-npx tsc --noEmit   # Type check must pass
-```
-
-### Pull Request Checks
-1. All tests pass
-2. Coverage maintained or improved
-3. TypeScript compiles
-4. Linting passes
+**Current test files:**
+- `tests/client/hooks/` — `useGame` and related hooks
+- `tests/client/components/` — React component tests
+- `tests/client/state/` — client state helpers
 
 ---
 
-## Test Documentation Standards
+## Coverage
 
-### Test Naming
+**Targets:** 95%+ lines/functions/statements, 90%+ branches.
 
-Use clear, descriptive names that read like specifications:
+**Known issue — coverage exits with code 1:** `bun run test:coverage` fails with `Session method is not implemented` from the `workerd` runtime. The `v8` coverage provider requires Chrome DevTools Protocol session methods that `workerd` does not support. This is a known limitation of `@cloudflare/vitest-pool-workers` — not a bug introduced by our code. Regular `bun run test` works correctly. Coverage HTML is still generated for the `shared` and `client` pools.
 
-**Good:**
-```typescript
-it('generates unique slug by appending -2 when duplicate exists')
-it('returns 401 when user is not authenticated')
-it('sanitizes user input to prevent XSS')
-```
+**Coverage exclusions** (see `vitest.config.ts`):
+- Build/config files (`vite.config.ts`, `vitest.config.ts`, etc.)
+- 3D board component (`src/client/components/game/**`) — Three.js canvas, untestable in jsdom
+- D1 migration files
+- Generated types (`worker-configuration.d.ts`, `**/*.d.ts`)
 
-**Bad:**
-```typescript
-it('works')
-it('test slug')
-it('returns error')
-```
+---
 
-### Test Organization
+## Writing worker tests
 
-Group related tests with `describe` blocks:
+Worker tests use the `cloudflare:test` module for the `SELF` fetch client and `env` bindings:
 
 ```typescript
-describe('Summary Generation', () => {
-  describe('short summaries', () => {
-    it('generates bullet points under 2000 chars');
-    it('includes 3-5 relevant tags');
+import { SELF, env } from "cloudflare:test";
+import { describe, it, expect, beforeEach } from "vitest";
+
+describe("POST /api/games", () => {
+  beforeEach(async () => {
+    // Seed required state directly via D1
+    await env.DB.prepare(
+      "INSERT INTO leaderboard_profiles (user_id, email, display_name) VALUES (?, ?, ?)"
+    ).bind("user-123", "test@example.com", "test").run();
   });
 
-  describe('error handling', () => {
-    it('retries on API timeout');
-    it('falls back gracefully on API error');
+  it("returns 401 when unauthenticated", async () => {
+    const res = await SELF.fetch("http://example.com/api/games", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ /* ... */ }),
+    });
+    expect(res.status).toBe(401);
   });
 });
 ```
 
----
-
-## When Tests Are Not Enough
-
-Tests validate **correctness**, but don't guarantee:
-- Good UX (need manual testing)
-- Performance at scale (need load testing)
-- Security against novel attacks (need security review)
-
-**Complement tests with:**
-- Manual testing on real devices/browsers
-- Security reviews for auth and data handling
-- Performance profiling for large datasets
+**Patterns:**
+- Use `SELF.fetch(...)` to hit routes through the full middleware stack (session, CSRF)
+- Set up D1 state in `beforeEach`; there is no automatic reset between tests — clean up explicitly or use unique IDs
+- Use `createSession` + `env.SESSION_SECRET` to mint valid `hs` session cookies
+- The `Origin` header must match `APP_URL` (set in `wrangler.test.toml`) to pass CSRF middleware on state-mutating routes
 
 ---
 
-**Status:** Template ready - will be updated with actual test patterns as features are implemented
+## Opt-in test suites
+
+Two suites are excluded from the default run and require an environment variable:
+
+| Suite | Env var | Why opt-in |
+|---|---|---|
+| `tests/shared/game/replay-regression.test.ts` | `RUN_REPLAY=1` | Move sequence is not stable until v0.1 ships |
+| `tests/shared/game/perf.test.ts` | `RUN_PERF=1` | Timing-sensitive; meaningless in CI containers |
+
+```bash
+RUN_REPLAY=1 bun run test    # Include replay regression
+RUN_PERF=1 bun run test      # Include performance benchmarks
+```
+
+---
+
+## TDD workflow
+
+### New feature
+1. Write failing tests first — define the happy path and error cases
+2. Implement minimum code to make tests pass
+3. Refactor — improve code while keeping tests green
+4. Verify coverage — ensure the new paths are covered
+
+### Bug fix
+1. Write a failing test that reproduces the bug
+2. Fix the bug — make the test pass
+3. Add edge-case tests to prevent regression
+
+### Refactoring
+1. Confirm all existing tests pass (baseline)
+2. Refactor
+3. Tests still pass — behaviour is unchanged
+4. No coverage gaps introduced
+
+---
+
+## Test naming conventions
+
+Use descriptive names that read as specifications:
+
+```typescript
+// Good
+it("returns 401 when session cookie is missing")
+it("cascade-deletes game_results rows when profile is deleted")
+it("increments site_stats.total_registered_games on success")
+
+// Bad
+it("works")
+it("test auth")
+it("returns error")
+```
+
+Group related tests with `describe`:
+
+```typescript
+describe("DELETE /api/profile/me", () => {
+  it("returns 401 when unauthenticated");
+  it("returns 200 and removes the profile row");
+  it("cascade-deletes associated game_results rows");
+  it("returns 200 even when profile does not exist");
+});
+```

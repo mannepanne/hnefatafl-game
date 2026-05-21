@@ -276,8 +276,8 @@ The skill will:
 
 **Pre-commit checklist:**
 ```bash
-npm test                  # All tests pass
-npx tsc --noEmit         # Type check passes
+bun run test             # All tests pass
+bun run typecheck        # Type check passes
 git status               # Verify what's included
 git diff                 # Review your own changes first
 ```
@@ -332,7 +332,7 @@ git diff                 # Review your own changes first
 1. Create feature branch: `git checkout -b feature/feature-name`
 2. Check relevant specs in `SPECIFICATIONS/`
 3. **Run `/review-spec`** if the feature is non-trivial
-4. Implement with tests: `npm test && npx tsc --noEmit`
+4. Implement with tests: `bun run test && bun run typecheck`
 5. Create PR
 6. **Run `/review-pr`** — the dispatcher picks the right depth automatically (light / standard / team)
 7. Address feedback

@@ -47,13 +47,13 @@ When asked to remember anything, add project memory in this CLAUDE.md (project r
 Eight phases mapped to three shippable milestones:
 
 **v0.1 — Anonymous play**
-1. [01-foundation.md](./SPECIFICATIONS/01-foundation.md) — Worker + Vite + D1 + KV scaffolding, production domain live (3–5 days)
-2. [02-game-engine-and-ai.md](./SPECIFICATIONS/02-game-engine-and-ai.md) — Pure-TS engine + AI port with 100% test coverage (5–8 days)
-3. [03-3d-board-and-gameplay-loop.md](./SPECIFICATIONS/03-3d-board-and-gameplay-loop.md) — 3D board, gameplay loop, v0.1 ships (7–10 days)
+1. [01-foundation.md](./SPECIFICATIONS/ARCHIVE/01-foundation.md) — Worker + Vite + D1 + KV scaffolding, production domain live ✓
+2. [02-game-engine-and-ai.md](./SPECIFICATIONS/ARCHIVE/02-game-engine-and-ai.md) — Pure-TS engine + AI port with 100% test coverage ✓
+3. [03-3d-board-and-gameplay-loop.md](./SPECIFICATIONS/ARCHIVE/03-3d-board-and-gameplay-loop.md) — 3D board, gameplay loop, v0.1 ships ✓
 
 **v0.2 — Accounts**
 4. [04-d1-schema-and-anonymous-stats.md](./SPECIFICATIONS/ARCHIVE/04-d1-schema-and-anonymous-stats.md) — D1 schema, anonymous counter migrated from KV ✓
-5. [05-magic-link-auth.md](./SPECIFICATIONS/05-magic-link-auth.md) — Magic-link authentication, v0.2 ships ✓
+5. [05-magic-link-auth.md](./SPECIFICATIONS/ARCHIVE/05-magic-link-auth.md) — Magic-link authentication, v0.2 ships ✓
 
 **v1.0 — Full game**
 6. [06-leaderboard-and-profile.md](./SPECIFICATIONS/06-leaderboard-and-profile.md) — Leaderboard + profile pages (stub spec)
