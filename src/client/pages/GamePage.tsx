@@ -1,9 +1,11 @@
 // ABOUT: Game page — wires useGame hook and renders the full 3D gameplay layout.
 // ABOUT: Focus mode collapses the side panel for mobile; timer ticks while the game runs.
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Maximize2, Minimize2 } from 'lucide-react';
 import type { Side, Difficulty } from '@/shared/game/types';
+import type { CurrentUser } from '@/client/lib/api';
+import { recordGameResult } from '@/client/lib/api';
 import { useGame } from '@/client/hooks/useGame';
 import { cn } from '@/client/lib/utils';
 import Board3D from '@/client/components/game/Board3D';
@@ -14,10 +16,11 @@ import WandererLabel from '@/client/components/game/WandererLabel';
 interface GamePageProps {
   playerSide: Side;
   difficulty: Difficulty;
+  currentUser: CurrentUser | null;
   onBackToMenu: () => void;
 }
 
-export default function GamePage({ playerSide, difficulty, onBackToMenu }: GamePageProps) {
+export default function GamePage({ playerSide, difficulty, currentUser, onBackToMenu }: GamePageProps) {
   const {
     gameState,
     uiState,
@@ -31,6 +34,7 @@ export default function GamePage({ playerSide, difficulty, onBackToMenu }: GameP
 
   const [elapsedTime, setElapsedTime] = useState(0);
   const [focusMode, setFocusMode] = useState(false);
+  const resultRecorded = useRef(false);
 
   useEffect(() => {
     if (gameState.gameOver) return;
@@ -39,6 +43,19 @@ export default function GamePage({ playerSide, difficulty, onBackToMenu }: GameP
     }, 1000);
     return () => clearInterval(interval);
   }, [gameState.gameOver, gameState.startTime]);
+
+  // Fire-and-forget: record authenticated game result once when the game ends.
+  useEffect(() => {
+    if (!gameState.gameOver || !currentUser || !gameState.winner || resultRecorded.current) return;
+    resultRecorded.current = true;
+    recordGameResult({
+      playerSide,
+      winnerSide: gameState.winner,
+      difficulty,
+      durationSeconds: gameDuration ?? 0,
+      moveCount: gameState.moveCount,
+    }).catch((err: unknown) => console.error('Failed to record game result:', err));
+  }, [gameState.gameOver, gameState.winner, currentUser, playerSide, difficulty, gameDuration, gameState.moveCount]);
 
   // Auto-exit focus mode when the viewport grows to desktop — the side panel
   // fits alongside the board there and focus mode would leave UI hidden.

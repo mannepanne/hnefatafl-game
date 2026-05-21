@@ -80,14 +80,51 @@ Items here are accepted risks or pragmatic choices made during development, not 
 - **Future fix:** Move `getAIMove()` to a Web Worker (using `comlink` or Cloudflare's `useWorker` pattern) before adding harder difficulty tiers that push past the 250ms threshold.
 - **Phase introduced:** Phase 3 (3D board and gameplay loop)
 
-### TD-010: No CSRF / Origin check on POST endpoints
+### TD-012: No self-service account-deletion UI
 
-- **Location:** `src/worker/routes/stats.ts` — POST `/api/stats/anonymous-games`
-- **Issue:** POST endpoints have no Origin/Referer check. For v0.1's anonymous vanity counter the risk is low (no auth token or user data at stake). However, the same absence will be a critical gap on Phase 5 magic-link token endpoints where a CSRF-forged POST could trigger unwanted token delivery.
-- **Why accepted:** CSRF protection is disproportionate for an unauthenticated, low-value counter. The correct fix is a shared Origin-check middleware applied to all state-mutating endpoints, designed once alongside Phase 5 auth work rather than retrofitted piecemeal now.
-- **Risk:** Low for Phase 3; High before Phase 5 ships.
-- **Future fix:** Implement Origin/Referer check middleware before Phase 5 ships. Apply to all POST endpoints that handle auth tokens or account mutations. **This must be an acceptance criterion and merge gate in the Phase 5 spec — do not ship Phase 5 without it.**
-- **Phase introduced:** Phase 3 (3D board and gameplay loop)
+- **Location:** `src/worker/routes/profile.ts` — `DELETE /api/profile/me`
+- **Issue:** The `DELETE /api/profile/me` endpoint is implemented and hard-deletes the profile with all game results cascading. However, there is no "Delete my account" button in the UI. Users who want account deletion must contact the admin directly.
+- **Why accepted:** Account-management UI is Phase 8 scope. The server-side endpoint and cascade-delete FK are fully implemented; the UI gap is minor for a non-commercial hobby project.
+- **Risk:** Low — the deletion path exists; it just requires a direct API call or admin action until Phase 8.
+- **Future fix:** Phase 8 profile page: add a "Delete account" button that calls `DELETE /api/profile/me`.
+- **Phase introduced:** Phase 5 Chunk 3
+
+### TD-016: Magic-link rate-limit counters are non-atomic under concurrent cross-PoP requests
+
+- **Location:** `src/worker/routes/auth.ts` — `POST /api/auth/request-link` rate-limit checks
+- **Issue:** The email and IP rate-limit checks read from KV (eventually consistent) then increment — the same read-before-write race as TD-006 on the stats counter. Two concurrent magic-link requests from the same email or IP hitting different Cloudflare PoPs can both pass the limit check before either write propagates, allowing up to 2× the nominal limit per rate-limit window.
+- **Why accepted:** The worst-case outcome is a small over-delivery of magic-link emails — annoying but not a security breach. Email quota abuse at this scale is extremely unlikely for a hobby game; a Durable Object rate-limiter would be disproportionate cost and complexity.
+- **Risk:** Low — marginal over-delivery of emails only; no auth bypass possible.
+- **Future fix:** Replace KV counters with a Durable Object rate-limiter if email-quota abuse is observed.
+- **Phase introduced:** Phase 5 Chunk 2
+
+### TD-017: `wrangler.test.toml` duplicates `wrangler.toml` (drift risk)
+
+- **Location:** `wrangler.test.toml`
+- **Issue:** The test config is a full copy of `wrangler.toml` with only `EMAIL_PROVIDER` and `SESSION_SECRET` overridden via `[vars]`. Any structural change to `wrangler.toml` (new binding, new compat flag) must be manually mirrored.
+- **Why accepted:** `@cloudflare/vitest-pool-workers` requires a wrangler config for the test pool; `extend` or `include` syntax is not supported. Manual mirroring is the only option.
+- **Risk:** Low — test drift causes failing tests, not broken production behaviour, and is caught immediately.
+- **Future fix:** If the plugin gains a `extends` option, consolidate. Until then, add a diff check to CI that alerts when the two files diverge on anything outside `[vars]`.
+- **Phase introduced:** Phase 5 Chunk 2
+
+### TD-018: GET-based magic-link verify is vulnerable to email-scanner prefetch
+
+- **Location:** `src/worker/routes/auth.ts` — `GET /api/auth/verify`
+- **Issue:** Some corporate email security gateways and link-preview services prefetch links in emails to check for phishing. If such a scanner fetches `GET /api/auth/verify?token=…` before the user clicks the link, the token is consumed (single-use) and the user's sign-in attempt redirects with `error=invalid`. This is a well-known challenge with GET-based one-time links.
+- **Why accepted:** Affects only users behind aggressive corporate email security gateways. Personal users and most B2C email clients do not prefetch links. The retry path (request a new link) is quick.
+- **Risk:** Low — affects a small subset of users (enterprise email security); no data leak.
+- **Future fix:** Migrate verify to a two-step flow: GET renders a "Click to continue" page, POST consumes the token. This prevents prefetch scanners from consuming the token but adds an extra round-trip.
+- **Phase introduced:** Phase 5 Chunk 2
+
+
+### TD-020: Raw SQL in `auth.ts` is inconsistent with Drizzle ORM elsewhere
+
+- **Location:** `src/worker/routes/auth.ts`, `src/worker/routes/games.ts`, `src/worker/routes/profile.ts`
+- **Issue:** All worker routes use raw `DB.prepare()` SQL while `src/db/schema.ts` defines the schema in Drizzle. The Drizzle client is never instantiated in the worker. This means Drizzle's type-safe query builder, column inference, and relation helpers are unused — queries are stringly-typed.
+- **Why accepted:** Workers D1 Drizzle integration was not set up in Phase 4. Adding it mid-phase would require a non-trivial refactor of all routes. Raw SQL is correct and tested; the inconsistency is cosmetic.
+- **Risk:** Low — raw SQL is correct; no runtime risk. Schema drift between Drizzle types and raw SQL strings is a future maintenance concern.
+- **Future fix:** Instantiate Drizzle client in the Worker (pass `env.DB` at request time) and migrate routes to Drizzle queries. Phase 6 is the natural point — leaderboard queries will benefit most from type safety.
+- **Phase introduced:** Phase 5 Chunk 2
 
 ### TD-011: `is_admin` placement is unresolved inherited debt
 
@@ -107,23 +144,6 @@ Items here are accepted risks or pragmatic choices made during development, not 
 - **Future fix:** If `game_results` is rebuilt again in a later migration, use an explicit column list.
 - **Phase introduced:** Phase 5 (magic-link auth)
 
-### TD-014: `REFERENCE/environment-setup.md` not updated for Phase 5 secrets and bindings
-
-- **Location:** `REFERENCE/environment-setup.md`
-- **Issue:** The new `SESSION_SECRET` secret, `SEND_EMAIL` binding, `EMAIL_PROVIDER` / `APP_URL` / `FROM_EMAIL` vars, and the `.dev.vars` override for local email are not documented. The Cloudflare Email Sending setup steps (dashboard routing rule, verified sender address) are also missing.
-- **Why accepted:** Auth routes that actually use these aren't built yet (Chunk 2). Documenting them now before the feature is wired up invites stale docs.
-- **Risk:** Medium — without this, setting up a new environment will require reading the code rather than the docs.
-- **Future fix:** Update `environment-setup.md` at the end of Chunk 2, once all secrets and bindings are exercised.
-- **Phase introduced:** Phase 5 Chunk 1
-
-### TD-015: `MIGRATIONS.md` not updated to list `0002_phase5_auth_schema.sql`
-
-- **Location:** `src/db/migrations/MIGRATIONS.md`
-- **Issue:** The migrations index table lists only `0000` and `0001`; `0002_phase5_auth_schema.sql` is missing. The journal description note is also stale (still references only `0000_orange_vindicator`).
-- **Why accepted:** Minor doc gap; wrangler applies all SQL files regardless of whether they appear in MIGRATIONS.md.
-- **Risk:** Low — operational, not correctness.
-- **Future fix:** Update MIGRATIONS.md before or alongside Chunk 2 PR.
-- **Phase introduced:** Phase 5 Chunk 1
 
 ### TD-005: Replay-regression test suite is opt-in, not gating
 - **Location:** `tests/shared/game/replay-regression.test.ts`
@@ -147,7 +167,17 @@ Items here are accepted risks or pragmatic choices made during development, not 
 
 ## Resolved items
 
-*(Move items here when addressed, with resolution notes)*
+### TD-010: No CSRF / Origin check on POST endpoints — resolved Phase 5 Chunk 2
+- `src/worker/middleware/csrf.ts` — `csrfMiddleware()` applied to all state-mutating routes via `api.use("*", ...)` in `index.ts`. Returns 403 when `Origin` header is present and doesn't match `APP_URL`. Full test suite in `tests/worker/csrf.test.ts`.
+
+### TD-014: `REFERENCE/environment-setup.md` not updated for Phase 5 secrets and bindings — resolved Phase 5 Chunk 2
+- `REFERENCE/environment-setup.md` updated with `SESSION_SECRET`, `SEND_EMAIL` binding, `EMAIL_PROVIDER`/`APP_URL`/`FROM_EMAIL` vars, `.dev.vars` override, Cloudflare Email Sending setup steps, and Resend fallback playbook.
+
+### TD-015: `MIGRATIONS.md` not updated to list `0002_phase5_auth_schema.sql` — resolved Phase 5 Chunk 2
+- `src/db/migrations/MIGRATIONS.md` table updated to include `0002_phase5_auth_schema.sql` with description.
+
+### TD-019: Cookie attributes duplicated across three `setCookie` call sites — resolved Phase 5 Chunk 3 (post-review)
+- `src/worker/auth/session.ts` — `sessionCookieOptions(secure, maxAge?)` helper exported and used at all call sites in `auth.ts`, `session.ts` middleware, and `profile.ts`.
 
 ---
 

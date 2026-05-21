@@ -6,7 +6,7 @@ import { setCookie } from "hono/cookie";
 import { z } from "zod/v4";
 import { createEmailer } from "../email/index.js";
 import { generateToken, storeToken, consumeToken } from "../auth/token.js";
-import { createSession } from "../auth/session.js";
+import { createSession, sessionCookieOptions } from "../auth/session.js";
 
 const COOKIE_NAME = "hs";
 const MAX_AGE_SECONDS = 90 * 24 * 60 * 60;
@@ -113,25 +113,28 @@ auth.get("/auth/verify", async (c) => {
 
   const sessionCookie = await createSession(userId, c.env.SESSION_SECRET);
   const secure = new URL(c.req.url).protocol === "https:";
-  setCookie(c, COOKIE_NAME, sessionCookie, {
-    httpOnly: true,
-    secure,
-    sameSite: "Lax",
-    path: "/",
-    maxAge: MAX_AGE_SECONDS,
-  });
+  setCookie(c, COOKIE_NAME, sessionCookie, sessionCookieOptions(secure, MAX_AGE_SECONDS));
 
   return c.redirect(c.env.APP_URL);
 });
 
+auth.get("/auth/me", async (c) => {
+  const user = c.var.user;
+  if (!user) return c.json({ error: "unauthenticated" }, 401);
+
+  const row = await c.env.DB.prepare(
+    "SELECT display_name FROM leaderboard_profiles WHERE user_id = ?",
+  )
+    .bind(user.userId)
+    .first<{ display_name: string }>();
+
+  if (!row) return c.json({ error: "unauthenticated" }, 401);
+
+  return c.json({ userId: user.userId, displayName: row.display_name });
+});
+
 auth.post("/auth/sign-out", async (c) => {
   const secure = new URL(c.req.url).protocol === "https:";
-  setCookie(c, COOKIE_NAME, "", {
-    httpOnly: true,
-    secure,
-    sameSite: "Lax",
-    path: "/",
-    maxAge: 0,
-  });
+  setCookie(c, COOKIE_NAME, "", sessionCookieOptions(secure, 0));
   return c.redirect(c.env.APP_URL);
 });

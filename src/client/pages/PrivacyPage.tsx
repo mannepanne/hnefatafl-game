@@ -1,5 +1,5 @@
-// ABOUT: Privacy policy page — v0.1 (anonymous play only, no accounts).
-// ABOUT: Updated for Cloudflare stack; account/email sections excluded until v0.2.
+// ABOUT: Privacy policy page — v0.2 (accounts, email storage, session cookie, game results).
+// ABOUT: Updated from v0.1 to cover magic-link sign-in and authenticated game recording.
 
 import { Button } from '@/client/components/ui/button';
 import { ScrollArea } from '@/client/components/ui/scroll-area';
@@ -29,7 +29,7 @@ export default function PrivacyPage({ onBack }: PrivacyPageProps) {
         <div className="max-w-2xl mx-auto px-6 py-8 space-y-8" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
           <section>
             <p className="text-[#8b7a68] text-sm tracking-wider uppercase mb-4" style={{ fontFamily: 'Cinzel, serif' }}>
-              Last Updated &middot; 17 May 2026
+              Last Updated &middot; 21 May 2026
             </p>
           </section>
 
@@ -47,16 +47,20 @@ export default function PrivacyPage({ onBack }: PrivacyPageProps) {
 
           <div className="h-px bg-gradient-to-r from-transparent via-[#c4b8a8] to-transparent" />
 
-          {/* Current version note */}
+          {/* Accounts and personal data */}
           <section>
             <h2 className="text-[#8b4513] text-xl tracking-wider mb-3" style={{ fontFamily: 'Cinzel, serif' }}>
               Accounts and Personal Data
             </h2>
+            <p className="text-[#5c4a38] leading-relaxed text-base mb-3">
+              You can play anonymously without providing any personal information. Optionally, you may
+              create an account using your email address. Accounts are used solely to track your personal
+              game statistics and enable leaderboard participation.
+            </p>
             <p className="text-[#5c4a38] leading-relaxed text-base">
-              This version of the game is anonymous-only. There are no user accounts, no sign-in,
-              and no personal data collected. You can play without providing any information about yourself.
-              A future update will add optional accounts for tracking personal statistics and leaderboard
-              participation &mdash; this policy will be updated at that point.
+              Sign-in is via a one-time magic link sent to your email address. We store your email
+              address, a display name derived from it, and the results of any games you play while
+              signed in. No passwords are stored.
             </p>
           </section>
 
@@ -68,20 +72,18 @@ export default function PrivacyPage({ onBack }: PrivacyPageProps) {
               What Data We Collect and Why
             </h2>
             <p className="text-[#5c4a38] leading-relaxed text-base mb-3">
-              The only data collected is an anonymous counter of games played across all visitors.
-              This is a single integer stored site-wide &mdash; no individual game, device, or session
-              is identified. It is used purely to display a "games played" figure on the menu screen.
+              <strong>Anonymous users:</strong> A site-wide counter of games played. This is a single integer
+              &mdash; no individual game, device, or session is identified. Your IP address is temporarily
+              noted to enforce a rate limit on this counter; it is never stored beyond that window.
             </p>
             <p className="text-[#5c4a38] leading-relaxed text-base mb-3">
-              To prevent artificial inflation of this counter, your IP address is temporarily noted
-              to enforce a rate limit. IP addresses are never stored beyond the rate-limit window
-              and are never linked to game data or used for any other purpose.
+              <strong>Signed-in users:</strong> Your email address, a display name, and the results of
+              games you play (outcome, side, difficulty, duration, move count). This data is stored in
+              Cloudflare D1 and is used to show your personal statistics.
             </p>
             <p className="text-[#5c4a38] leading-relaxed text-base">
-              We also use Cloudflare Web Analytics to collect anonymous page view statistics. This
-              records which pages are visited, the referring page, approximate country of origin, and
-              browser type &mdash; all in aggregate. No cookies are set, no individual visitor is
-              identified, and the data is not linked to any personal information.
+              We also use Cloudflare Web Analytics for anonymous page-view statistics (referring page,
+              approximate country, browser type &mdash; all in aggregate, no individual identification).
             </p>
           </section>
 
@@ -93,11 +95,28 @@ export default function PrivacyPage({ onBack }: PrivacyPageProps) {
               What We Do Not Collect
             </h2>
             <p className="text-[#5c4a38] leading-relaxed text-base">
-              We do not use cross-site tracking or personal profiling. Page view analytics captures
-              approximate country of origin but does not store or forward your IP address. We do not
-              collect a device fingerprint or browsing habits beyond this site. We do not set any
-              cookies. All game logic runs in your browser; no move or game state is ever sent to
-              a server.
+              We do not use cross-site tracking or personal profiling. We do not collect device
+              fingerprints or browsing habits beyond this site. We do not sell or share your data with
+              third parties. All game logic runs in your browser; move history is never sent to a server.
+            </p>
+          </section>
+
+          <div className="h-px bg-gradient-to-r from-transparent via-[#c4b8a8] to-transparent" />
+
+          {/* Cookies and session */}
+          <section>
+            <h2 className="text-[#8b4513] text-xl tracking-wider mb-3" style={{ fontFamily: 'Cinzel, serif' }}>
+              Cookies and Session
+            </h2>
+            <p className="text-[#5c4a38] leading-relaxed text-base mb-3">
+              <strong>Anonymous users:</strong> No cookies are set.
+            </p>
+            <p className="text-[#5c4a38] leading-relaxed text-base">
+              <strong>Signed-in users:</strong> A session cookie named <code className="font-mono text-sm">hs</code> is
+              set on sign-in. It is <code className="font-mono text-sm">HttpOnly</code>, <code className="font-mono text-sm">Secure</code>,
+              and <code className="font-mono text-sm">SameSite=Lax</code> &mdash; not accessible to JavaScript and not
+              sent on cross-site requests. It persists for 90 days (renewed automatically on activity)
+              and is cleared on sign-out. No third-party cookies are used.
             </p>
           </section>
 
@@ -109,22 +128,32 @@ export default function PrivacyPage({ onBack }: PrivacyPageProps) {
               How Data Is Stored
             </h2>
             <p className="text-[#5c4a38] leading-relaxed text-base">
-              The anonymous games counter is stored in Cloudflare D1 (SQLite). The rate-limit
-              record is held in Cloudflare KV and expires automatically. No data is stored outside
-              Cloudflare infrastructure.
+              All data is stored within Cloudflare infrastructure (D1 database and KV store).
+              One-time sign-in tokens are held in KV and expire after 15 minutes. Rate-limit records
+              also expire automatically. No data is stored outside Cloudflare.
             </p>
           </section>
 
           <div className="h-px bg-gradient-to-r from-transparent via-[#c4b8a8] to-transparent" />
 
-          {/* Cookies */}
+          {/* Your rights and account deletion */}
           <section>
             <h2 className="text-[#8b4513] text-xl tracking-wider mb-3" style={{ fontFamily: 'Cinzel, serif' }}>
-              Cookies and Tracking
+              Your Rights and Account Deletion
             </h2>
+            <p className="text-[#5c4a38] leading-relaxed text-base mb-3">
+              You may request deletion of your account and all associated data at any time. Deletion
+              permanently removes your email address, display name, and all game results.
+            </p>
             <p className="text-[#5c4a38] leading-relaxed text-base">
-              We do not set any cookies. There is no session, no authentication, and no preference
-              storage in this version of the game.
+              To delete your account, contact{' '}
+              <a
+                href="mailto:magnus.hultberg@gmail.com"
+                className="text-[#8b4513] hover:underline"
+              >
+                magnus.hultberg@gmail.com
+              </a>
+              . A self-service deletion button will be added in a future update.
             </p>
           </section>
 
@@ -150,8 +179,8 @@ export default function PrivacyPage({ onBack }: PrivacyPageProps) {
               Changes to This Policy
             </h2>
             <p className="text-[#5c4a38] leading-relaxed text-base">
-              This policy will be updated when user accounts are introduced. The "Last Updated" date
-              above will reflect any revision.
+              This policy will be updated when new data practices are introduced. The &ldquo;Last Updated&rdquo;
+              date above will reflect any revision.
             </p>
           </section>
 
@@ -163,8 +192,14 @@ export default function PrivacyPage({ onBack }: PrivacyPageProps) {
               Contact
             </h2>
             <p className="text-[#5c4a38] leading-relaxed text-base">
-              If you have any questions about this policy, please get in touch via the contact form
-              (coming in a future update).
+              Questions about this policy? Get in touch at{' '}
+              <a
+                href="mailto:magnus.hultberg@gmail.com"
+                className="text-[#8b4513] hover:underline"
+              >
+                magnus.hultberg@gmail.com
+              </a>
+              .
             </p>
           </section>
 

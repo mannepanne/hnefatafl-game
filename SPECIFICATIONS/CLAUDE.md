@@ -119,7 +119,7 @@ Replace this template guidance with your actual phase list when you:
 
 Development is organised into eight sequential phases mapped to three shippable milestones. Each phase includes scope, acceptance criteria, testing strategy, and PR workflow.
 
-**Current phase:** Phase 5 — magic-link auth (not yet started; stub spec at [`05-magic-link-auth.md`](./05-magic-link-auth.md)).
+**Current phase:** Phase 6 — leaderboard and profile (not yet started; stub spec at [`06-leaderboard-and-profile.md`](./06-leaderboard-and-profile.md)).
 
 ### v0.1 — Anonymous play
 
@@ -137,8 +137,8 @@ Development is organised into eight sequential phases mapped to three shippable 
 4. **[04-d1-schema-and-anonymous-stats.md](./ARCHIVE/04-d1-schema-and-anonymous-stats.md)** ✓ complete
    D1 schema (`game_results`, `leaderboard_profiles`, `site_stats`). Anonymous counter migrated from KV to D1.
 
-5. **[05-magic-link-auth.md](./05-magic-link-auth.md)** — *stub spec*
-   Magic-link sign-in, `Emailer` interface with two providers, per-user game results. **v0.2 ships at the end of this phase.**
+5. **[05-magic-link-auth.md](./05-magic-link-auth.md)** ✓ complete
+   Magic-link sign-in, `Emailer` interface with two providers, per-user game results. **v0.2 shipped.**
 
 ### v1.0 — Full game
 

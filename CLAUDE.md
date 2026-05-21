@@ -40,7 +40,7 @@ When asked to remember anything, add project memory in this CLAUDE.md (project r
 
 **Key integrations:** none external. Everything runs on Cloudflare. See ADR [2026-05-12-cloudflare-only-stack.md](./REFERENCE/decisions/2026-05-12-cloudflare-only-stack.md).
 
-**Current status:** Phase 5 (magic-link auth) in progress — Chunk 2 of 3 (auth routes + CSRF + sign-in UI) shipped in PR #17.
+**Current status:** Phase 5 (magic-link auth) complete — all 3 chunks shipped (PR #15, #17, #18). Phase 6 (leaderboard + profile) is next.
 
 ## Implementation phases
 
@@ -53,7 +53,7 @@ Eight phases mapped to three shippable milestones:
 
 **v0.2 — Accounts**
 4. [04-d1-schema-and-anonymous-stats.md](./SPECIFICATIONS/ARCHIVE/04-d1-schema-and-anonymous-stats.md) — D1 schema, anonymous counter migrated from KV ✓
-5. [05-magic-link-auth.md](./SPECIFICATIONS/05-magic-link-auth.md) — Magic-link authentication, v0.2 ships (Chunk 2 of 3 in progress)
+5. [05-magic-link-auth.md](./SPECIFICATIONS/05-magic-link-auth.md) — Magic-link authentication, v0.2 ships ✓
 
 **v1.0 — Full game**
 6. [06-leaderboard-and-profile.md](./SPECIFICATIONS/06-leaderboard-and-profile.md) — Leaderboard + profile pages (stub spec)
@@ -62,7 +62,7 @@ Eight phases mapped to three shippable milestones:
 
 **Phases 6–8 are stubs.** They capture shape and dependencies; each gets re-drafted in full when its turn comes, using [`SPECIFICATIONS/00-TEMPLATE-phase.md`](./SPECIFICATIONS/00-TEMPLATE-phase.md).
 
-**Current phase:** Phase 5 (magic-link auth) — Chunk 2 of 3. Chunk 3 (verified-user game recording + profile stub) is next.
+**Current phase:** Phase 6 (leaderboard + profile) — not yet started.
 
 ### SPECIFICATIONS/
 - Numbered phase files (active work-in-progress)

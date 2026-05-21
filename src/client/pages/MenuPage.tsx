@@ -1,11 +1,13 @@
 // ABOUT: Main menu — side/difficulty selection and primary navigation.
-// ABOUT: Shows anonymous games counter (read-only GET). No auth in v0.1.
+// ABOUT: Shows anonymous games counter and auth state (signed-in indicator or sign-in link).
 
 import { useState, useEffect } from 'react';
 import { Shield, Swords } from 'lucide-react';
 import type { Side, Difficulty } from '@/shared/game/types';
+import type { CurrentUser } from '@/client/lib/api';
 import { Button } from '@/client/components/ui/button';
 import { fetchAnonymousGamesCount } from '@/client/lib/api';
+import UserMenu from '@/client/components/UserMenu';
 
 const difficulties: { key: Difficulty; name: string; description: string; icon: string }[] = [
   { key: 'thrall', name: 'Thrall', description: 'A forgiving opponent. Good for learning the game.', icon: '🛡️' },
@@ -14,13 +16,15 @@ const difficulties: { key: Difficulty; name: string; description: string; icon: 
 ];
 
 interface MenuPageProps {
+  currentUser: CurrentUser | null;
   onStartGame: (side: Side, difficulty: Difficulty) => void;
   onShowRules: () => void;
   onShowPrivacy: () => void;
   onSignIn: () => void;
+  onSignedOut: () => void;
 }
 
-export default function MenuPage({ onStartGame, onShowRules, onShowPrivacy, onSignIn }: MenuPageProps) {
+export default function MenuPage({ currentUser, onStartGame, onShowRules, onShowPrivacy, onSignIn, onSignedOut }: MenuPageProps) {
   const [selectedSide, setSelectedSide] = useState<Side>('defenders');
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>('karl');
   const [gamesCount, setGamesCount] = useState<number | null>(null);
@@ -167,12 +171,16 @@ export default function MenuPage({ onStartGame, onShowRules, onShowPrivacy, onSi
             How to Play
           </button>
           <span className="text-[#c4b8a8]">|</span>
-          <button
-            onClick={onSignIn}
-            className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
-          >
-            Sign In
-          </button>
+          {currentUser ? (
+            <UserMenu displayName={currentUser.displayName} onSignedOut={onSignedOut} />
+          ) : (
+            <button
+              onClick={onSignIn}
+              className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
+            >
+              Sign In
+            </button>
+          )}
           <span className="text-[#c4b8a8]">|</span>
           <button
             onClick={onShowPrivacy}
