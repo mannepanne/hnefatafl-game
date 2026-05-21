@@ -97,8 +97,11 @@ auth.get("/auth/verify", async (c) => {
           .run();
         inserted = true;
         break;
-      } catch {
-        // UNIQUE constraint on display_name — try next suffix
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        if (!msg.includes("UNIQUE constraint failed: leaderboard_profiles.display_name")) {
+          throw e;
+        }
         displayName = `${localPart}_${attempt + 1}`.slice(0, 32);
       }
     }

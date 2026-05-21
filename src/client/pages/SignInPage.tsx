@@ -1,5 +1,5 @@
 // ABOUT: Sign-in page — email form for magic-link authentication.
-// ABOUT: Two states: input form and "check your email" confirmation.
+// ABOUT: Three states: error banner (invalid link), input form, and "check your email" confirmation.
 
 import { useState } from 'react';
 import { requestMagicLink } from '@/client/lib/api';
@@ -8,11 +8,15 @@ interface SignInPageProps {
   onBack: () => void;
 }
 
+function getLinkError(): boolean {
+  return new URLSearchParams(window.location.search).get('error') === 'invalid';
+}
+
 export default function SignInPage({ onBack }: SignInPageProps) {
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(getLinkError() ? 'invalid_link' : null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,11 +27,7 @@ export default function SignInPage({ onBack }: SignInPageProps) {
     setLoading(false);
 
     if ('error' in result) {
-      if (result.error === 'rate_limit_exceeded') {
-        setError('Too many requests. Please wait a while before trying again.');
-      } else {
-        setError('Something went wrong. Please try again.');
-      }
+      setError(result.error);
       return;
     }
 
@@ -82,9 +82,16 @@ export default function SignInPage({ onBack }: SignInPageProps) {
             style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '16px' }}
           />
 
-          {error && (
+          {error === 'invalid_link' && (
+            <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded px-3 py-2" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
+              This sign-in link has expired or already been used. Enter your email to request a new one.
+            </p>
+          )}
+          {error && error !== 'invalid_link' && (
             <p className="text-sm text-red-700" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
-              {error}
+              {error === 'rate_limit_exceeded'
+                ? 'Too many requests. Please wait a while before trying again.'
+                : 'Something went wrong. Please try again.'}
             </p>
           )}
 
