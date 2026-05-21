@@ -10,7 +10,11 @@ interface UserMenuProps {
 
 export default function UserMenu({ displayName, onSignedOut }: UserMenuProps) {
   const handleSignOut = async () => {
-    await signOut().catch(() => {});
+    try {
+      await signOut();
+    } catch (err) {
+      console.error('Sign out request failed:', err);
+    }
     onSignedOut();
   };
 

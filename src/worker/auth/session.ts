@@ -43,6 +43,16 @@ export interface SessionData {
   needsRefresh: boolean;
 }
 
+export function sessionCookieOptions(secure: boolean, maxAge?: number) {
+  return {
+    httpOnly: true,
+    secure,
+    sameSite: "Lax" as const,
+    path: "/",
+    ...(maxAge !== undefined ? { maxAge } : {}),
+  };
+}
+
 export async function verifySession(cookie: string, secret: string): Promise<SessionData | null> {
   const dot = cookie.indexOf(".");
   if (dot === -1) return null;

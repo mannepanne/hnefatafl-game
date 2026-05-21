@@ -116,14 +116,6 @@ Items here are accepted risks or pragmatic choices made during development, not 
 - **Future fix:** Migrate verify to a two-step flow: GET renders a "Click to continue" page, POST consumes the token. This prevents prefetch scanners from consuming the token but adds an extra round-trip.
 - **Phase introduced:** Phase 5 Chunk 2
 
-### TD-019: Cookie attributes duplicated across three `setCookie` call sites
-
-- **Location:** `src/worker/routes/auth.ts` — verify and sign-out routes; `src/worker/middleware/session.ts` — sliding-window refresh
-- **Issue:** `httpOnly`, `secure`, `sameSite`, `path`, and `maxAge` are specified inline at three separate call sites. If the cookie policy changes (e.g. adding `Partitioned` for CHIPS), all three must be updated consistently.
-- **Why accepted:** Minor maintenance risk for a small codebase; the three call sites are close together and easy to grep.
-- **Risk:** Low — drift causes subtle session behaviour differences; caught in code review.
-- **Future fix:** Extract a `cookieOptions(secure: boolean, maxAge?: number)` helper and use it at all three sites.
-- **Phase introduced:** Phase 5 Chunk 2
 
 ### TD-020: Raw SQL in `auth.ts` is inconsistent with Drizzle ORM elsewhere
 
@@ -183,6 +175,9 @@ Items here are accepted risks or pragmatic choices made during development, not 
 
 ### TD-015: `MIGRATIONS.md` not updated to list `0002_phase5_auth_schema.sql` — resolved Phase 5 Chunk 2
 - `src/db/migrations/MIGRATIONS.md` table updated to include `0002_phase5_auth_schema.sql` with description.
+
+### TD-019: Cookie attributes duplicated across three `setCookie` call sites — resolved Phase 5 Chunk 3 (post-review)
+- `src/worker/auth/session.ts` — `sessionCookieOptions(secure, maxAge?)` helper exported and used at all call sites in `auth.ts`, `session.ts` middleware, and `profile.ts`.
 
 ---
 

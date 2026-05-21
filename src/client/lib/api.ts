@@ -32,7 +32,11 @@ export async function recordGameResult(record: GameRecord): Promise<void> {
 }
 
 export async function signOut(): Promise<void> {
-  await fetch('/api/auth/sign-out', { method: 'POST', redirect: 'manual' });
+  const res = await fetch('/api/auth/sign-out', { method: 'POST', redirect: 'manual' });
+  // opaqueredirect means the server redirected after clearing the cookie — that's success
+  if (!res.ok && res.type !== 'opaqueredirect') {
+    throw new Error(`Sign out failed: ${res.status}`);
+  }
 }
 
 export async function fetchAnonymousGamesCount(): Promise<number> {

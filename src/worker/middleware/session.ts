@@ -3,7 +3,7 @@
 
 import type { MiddlewareHandler } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
-import { verifySession, createSession } from "../auth/session.js";
+import { verifySession, createSession, sessionCookieOptions } from "../auth/session.js";
 
 const COOKIE_NAME = "hs";
 const MAX_AGE_SECONDS = 90 * 24 * 60 * 60;
@@ -31,13 +31,7 @@ export function sessionMiddleware(): MiddlewareHandler<{ Bindings: Env }> {
         if (data.needsRefresh) {
           const refreshed = await createSession(data.userId, c.env.SESSION_SECRET);
           const secure = new URL(c.req.url).protocol === "https:";
-          setCookie(c, COOKIE_NAME, refreshed, {
-            httpOnly: true,
-            secure,
-            sameSite: "Lax",
-            path: "/",
-            maxAge: MAX_AGE_SECONDS,
-          });
+          setCookie(c, COOKIE_NAME, refreshed, sessionCookieOptions(secure, MAX_AGE_SECONDS));
         }
       }
     }
