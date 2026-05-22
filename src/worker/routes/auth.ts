@@ -10,6 +10,16 @@ import { createSession, sessionCookieOptions } from "../auth/session.js";
 
 const COOKIE_NAME = "hs";
 const MAX_AGE_SECONDS = 90 * 24 * 60 * 60;
+
+const RESERVED_NAMES = new Set(["me", "admin", "api", "auth", "leaderboard", "profile", "system"]);
+
+function generateVikingName(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(3));
+  const suffix = Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  return `viking_${suffix}`;
+}
 const RATE_WINDOW_TTL = 3600;
 const EMAIL_RATE_LIMIT = 5;
 const IP_RATE_LIMIT = 20;
@@ -84,11 +94,14 @@ auth.get("/auth/verify", async (c) => {
     userId = existing.user_id;
   } else {
     userId = crypto.randomUUID();
-    const localPart = email.split("@")[0]!.slice(0, 32);
-    let displayName = localPart;
+    let displayName = generateVikingName();
     let inserted = false;
 
     for (let attempt = 1; attempt <= 5; attempt++) {
+      if (RESERVED_NAMES.has(displayName)) {
+        displayName = generateVikingName();
+        continue;
+      }
       try {
         await c.env.DB.prepare(
           "INSERT INTO leaderboard_profiles (user_id, email, display_name) VALUES (?, ?, ?)",
@@ -102,7 +115,7 @@ auth.get("/auth/verify", async (c) => {
         if (!msg.includes("UNIQUE constraint failed: leaderboard_profiles.display_name")) {
           throw e;
         }
-        displayName = `${localPart}_${attempt + 1}`.slice(0, 32);
+        displayName = generateVikingName();
       }
     }
 

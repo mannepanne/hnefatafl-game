@@ -153,7 +153,7 @@ describe("GET /api/auth/verify", () => {
 
     expect(row).not.toBeNull();
     expect(row!.email).toBe(email);
-    expect(row!.display_name).toBe("profilecreate");
+    expect(row!.display_name).toMatch(/^viking_[0-9a-f]{6}$/);
   });
 
   it("reuses existing profile for a returning user", async () => {

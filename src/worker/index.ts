@@ -7,11 +7,18 @@ import { stats } from "./routes/stats";
 import { auth } from "./routes/auth";
 import { games } from "./routes/games";
 import { profile } from "./routes/profile";
+import { leaderboard } from "./routes/leaderboard";
 import { csrfMiddleware } from "./middleware/csrf";
 import { sessionMiddleware } from "./middleware/session";
 import type { SessionUser } from "./middleware/session";
 
 type Variables = { user: SessionUser | null };
+
+// leaderboard has no middleware — must be mounted before the api subrouter
+// so Set-Cookie from sessionMiddleware is never added (Cloudflare won't cache
+// responses that carry Set-Cookie).
+const app = new Hono<{ Bindings: Env }>();
+app.route("/api", leaderboard);
 
 const api = new Hono<{ Bindings: Env; Variables: Variables }>();
 api.use("*", sessionMiddleware());
@@ -22,7 +29,6 @@ api.route("/", auth);
 api.route("/", games);
 api.route("/", profile);
 
-const app = new Hono<{ Bindings: Env }>();
 app.route("/api", api);
 app.notFound((c) => c.json({ error: "not_found" }, 404));
 

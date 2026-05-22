@@ -103,3 +103,14 @@ export const phase5Migrations = [
     ],
   },
 ];
+
+export const phase6Migrations = [
+  ...phase5Migrations,
+  {
+    name: "0003_phase6_leaderboard",
+    queries: [
+      "CREATE INDEX IF NOT EXISTS idx_game_results_user_won ON game_results (user_id, won)",
+      // Note: backfill UPDATE deliberately omitted — test rows use explicit display names.
+    ],
+  },
+];
