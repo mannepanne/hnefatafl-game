@@ -14,9 +14,7 @@ export type AppView =
 
 // Views that are not yet implemented — renders a "coming soon" placeholder.
 const PLACEHOLDER_VIEWS: ReadonlySet<AppView> = new Set([
-  'leaderboard',
   'contact',
-  'profile',
   'admin',
 ]);
 

@@ -11,6 +11,8 @@ import GamePage from '@/client/pages/GamePage';
 import RulesPage from '@/client/pages/RulesPage';
 import PrivacyPage from '@/client/pages/PrivacyPage';
 import SignInPage from '@/client/pages/SignInPage';
+import LeaderboardPage from '@/client/pages/LeaderboardPage';
+import ProfilePage from '@/client/pages/ProfilePage';
 import PlaceholderPage from '@/client/pages/PlaceholderPage';
 
 interface GameConfig {
@@ -67,6 +69,27 @@ export function App() {
     return <SignInPage onBack={() => setView('menu')} />;
   }
 
+  if (view === 'leaderboard') {
+    return (
+      <LeaderboardPage
+        onBack={() => setView('menu')}
+        onShowProfile={() => setView('profile')}
+        currentUser={currentUser}
+      />
+    );
+  }
+
+  if (view === 'profile') {
+    return (
+      <ProfilePage
+        onBack={() => setView('menu')}
+        onShowAdmin={() => setView('admin')}
+        onSignedOut={() => { setCurrentUser(null); setView('menu'); }}
+        onDisplayNameChanged={(name) => setCurrentUser(u => u ? { ...u, displayName: name } : null)}
+      />
+    );
+  }
+
   if (isPlaceholderView(view)) {
     return <PlaceholderPage onBack={() => setView('menu')} />;
   }
@@ -79,6 +102,8 @@ export function App() {
       onShowPrivacy={() => setView('privacy')}
       onSignIn={() => setView('signin')}
       onSignedOut={() => setCurrentUser(null)}
+      onShowLeaderboard={() => setView('leaderboard')}
+      onShowProfile={() => setView('profile')}
     />
   );
 }

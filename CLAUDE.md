@@ -40,7 +40,7 @@ When asked to remember anything, add project memory in this CLAUDE.md (project r
 
 **Key integrations:** none external. Everything runs on Cloudflare. See ADR [2026-05-12-cloudflare-only-stack.md](./REFERENCE/decisions/2026-05-12-cloudflare-only-stack.md).
 
-**Current status:** Phase 6 (leaderboard + profile) in progress — Chunk A (API + data layer) merged as PR #21. Chunks B (frontend) and C (polish) remain.
+**Current status:** Phase 6 (leaderboard + profile) complete — Chunk A (API/data, PR #21) and Chunk B (frontend) both shipped. Phase 7 (R2-textured pieces) is next.
 
 ## Implementation phases
 
@@ -56,13 +56,13 @@ Eight phases mapped to three shippable milestones:
 5. [05-magic-link-auth.md](./SPECIFICATIONS/ARCHIVE/05-magic-link-auth.md) — Magic-link authentication, v0.2 ships ✓
 
 **v1.0 — Full game**
-6. [06-leaderboard-and-profile.md](./SPECIFICATIONS/06-leaderboard-and-profile.md) — Leaderboard + profile pages — Chunk A merged (PR #21), Chunks B–C in progress
+6. [06-leaderboard-and-profile.md](./SPECIFICATIONS/ARCHIVE/06-leaderboard-and-profile.md) — Leaderboard + profile pages ✓
 7. [07-r2-textured-pieces.md](./SPECIFICATIONS/07-r2-textured-pieces.md) — R2-hosted textured piece style (stub spec)
 8. [08-admin-and-contact.md](./SPECIFICATIONS/08-admin-and-contact.md) — Admin panel + contact form, v1.0 ships (stub spec)
 
-**Phases 6–8 are stubs.** They capture shape and dependencies; each gets re-drafted in full when its turn comes, using [`SPECIFICATIONS/00-TEMPLATE-phase.md`](./SPECIFICATIONS/00-TEMPLATE-phase.md).
+**Phases 7–8 are stubs.** They capture shape and dependencies; each gets re-drafted in full when its turn comes, using [`SPECIFICATIONS/00-TEMPLATE-phase.md`](./SPECIFICATIONS/00-TEMPLATE-phase.md).
 
-**Current phase:** Phase 6 (leaderboard + profile) — Chunk A merged (PR #21); Chunks B–C in progress.
+**Current phase:** Phase 7 (R2-textured pieces) — not yet started.
 
 ### SPECIFICATIONS/
 - Numbered phase files (active work-in-progress)
