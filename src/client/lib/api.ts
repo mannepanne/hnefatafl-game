@@ -50,6 +50,89 @@ export async function incrementAnonymousGamesCount(): Promise<void> {
   await fetch('/api/stats/anonymous-games', { method: 'POST' }).catch(() => {});
 }
 
+export interface LeaderboardRow {
+  rank: number;
+  userId: string;
+  displayName: string;
+  totalWins: number;
+  totalLosses: number;
+  bestDifficulty: 'thrall' | 'karl' | 'jarl' | null;
+  bestTimeSec: number | null;
+}
+
+export interface StatsBucket {
+  wins: number;
+  losses: number;
+  attackerWins: number;
+  attackerLosses: number;
+  defenderWins: number;
+  defenderLosses: number;
+}
+
+export interface ProfileData {
+  userId: string;
+  displayName: string;
+  email: string;
+  isPublic: boolean;
+  isAdmin: boolean;
+  rank: number | null;
+  bestTimeSec: number | null;
+  bestDifficulty: 'thrall' | 'karl' | 'jarl' | null;
+  stats: {
+    total: StatsBucket;
+    thrall: StatsBucket;
+    karl: StatsBucket;
+    jarl: StatsBucket;
+  };
+}
+
+export interface GameEntry {
+  id: string;
+  won: boolean;
+  playerSide: string;
+  difficulty: string;
+  durationSeconds: number;
+  moveCount: number;
+  playedAt: string;
+}
+
+export async function fetchLeaderboard(): Promise<LeaderboardRow[]> {
+  const res = await fetch('/api/leaderboard');
+  if (!res.ok) throw new Error(`Failed to fetch leaderboard: ${res.status}`);
+  const data = (await res.json()) as { rows: LeaderboardRow[] };
+  return data.rows;
+}
+
+export async function fetchMyProfile(): Promise<ProfileData> {
+  const res = await fetch('/api/profile/me');
+  if (!res.ok) throw new Error(`Failed to fetch profile: ${res.status}`);
+  return res.json() as Promise<ProfileData>;
+}
+
+export async function fetchMyRecentGames(): Promise<GameEntry[]> {
+  const res = await fetch('/api/profile/me/recent-games');
+  if (!res.ok) throw new Error(`Failed to fetch recent games: ${res.status}`);
+  const data = (await res.json()) as { games: GameEntry[] };
+  return data.games;
+}
+
+export async function patchMyProfile(
+  patch: { displayName?: string; isPublic?: boolean },
+): Promise<ProfileData | { error: string }> {
+  const res = await fetch('/api/profile/me', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch),
+  });
+  if (res.status === 409) return { error: 'display_name_taken' };
+  if (res.status === 400) {
+    const data = (await res.json()) as { error: string };
+    return { error: data.error };
+  }
+  if (!res.ok) return { error: 'server_error' };
+  return res.json() as Promise<ProfileData>;
+}
+
 export async function requestMagicLink(email: string): Promise<{ ok: true } | { error: string }> {
   const res = await fetch('/api/auth/request-link', {
     method: 'POST',
