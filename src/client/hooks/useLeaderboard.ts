@@ -17,6 +17,8 @@ export function useLeaderboard() {
   });
 }
 
+// No staleTime on profile hooks — user data must always reflect the latest saved state.
+// Contrast with useLeaderboard which uses staleTime: 60_000 to match the server-side edge cache.
 export function useMyProfile() {
   return useQuery({
     queryKey: ["profile", "me"],
