@@ -330,6 +330,28 @@ describe("PATCH /api/profile/me", () => {
     expect(body.error).toBe("invalid_display_name");
   });
 
+  it("returns 400 for reserved names (e.g. 'me', 'admin')", async () => {
+    await seedProfile();
+    const cookie = await makeSessionCookie();
+    for (const name of ["me", "admin", "api", "Me", "ADMIN"]) {
+      const res = await patchProfile({ displayName: name }, cookie);
+      expect(res.status).toBe(400);
+      const body = (await res.json()) as { error: string };
+      expect(body.error).toBe("invalid_display_name");
+    }
+  });
+
+  it("returns 400 for system-generated name pattern (viking_<6hex>)", async () => {
+    await seedProfile();
+    const cookie = await makeSessionCookie();
+    for (const name of ["viking_a1b2c3", "VIKING_A1B2C3", "viking_000000"]) {
+      const res = await patchProfile({ displayName: name }, cookie);
+      expect(res.status).toBe(400);
+      const body = (await res.json()) as { error: string };
+      expect(body.error).toBe("invalid_display_name");
+    }
+  });
+
   it("returns 200 and updates is_public toggle", async () => {
     await seedProfile(TEST_USER_ID, TEST_EMAIL, TEST_DISPLAY_NAME, 0);
     const cookie = await makeSessionCookie();

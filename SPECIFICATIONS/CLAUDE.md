@@ -119,7 +119,7 @@ Replace this template guidance with your actual phase list when you:
 
 Development is organised into eight sequential phases mapped to three shippable milestones. Each phase includes scope, acceptance criteria, testing strategy, and PR workflow.
 
-**Current phase:** Phase 6 — leaderboard and profile (not yet started; stub spec at [`06-leaderboard-and-profile.md`](./06-leaderboard-and-profile.md)).
+**Current phase:** Phase 6 — leaderboard and profile. Chunk A (API + data layer) merged as PR #21; Chunks B (frontend) and C (polish) in progress.
 
 ### v0.1 — Anonymous play
 
@@ -142,8 +142,8 @@ Development is organised into eight sequential phases mapped to three shippable 
 
 ### v1.0 — Full game
 
-6. **[06-leaderboard-and-profile.md](./06-leaderboard-and-profile.md)** — *stub spec*
-   Leaderboard page, profile page with donut chart.
+6. **[06-leaderboard-and-profile.md](./06-leaderboard-and-profile.md)** — *in progress*
+   Leaderboard page, profile page with donut chart. Chunk A merged (PR #21); Chunks B–C in progress.
 
 7. **[07-r2-textured-pieces.md](./07-r2-textured-pieces.md)** — *stub spec*
    R2-hosted textured piece style with GLSL shader.

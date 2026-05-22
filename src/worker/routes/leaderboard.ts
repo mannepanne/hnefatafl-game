@@ -1,4 +1,4 @@
-// ABOUT: GET /api/leaderboard — anonymous, edge-cached 60 s.
+// ABOUT: GET /api/leaderboard — anonymous, edge-cached 60 s via Cloudflare Cache API.
 // ABOUT: Returns top-100 public profiles ordered by wins DESC, display_name ASC.
 
 import { Hono } from "hono";
@@ -6,6 +6,12 @@ import { Hono } from "hono";
 export const leaderboard = new Hono<{ Bindings: Env }>();
 
 leaderboard.get("/leaderboard", async (c) => {
+  const cache = (caches as unknown as { default: Cache }).default;
+  const cacheKey = new Request(c.req.url);
+
+  const cached = await cache.match(cacheKey);
+  if (cached) return cached;
+
   type LeaderboardRow = {
     user_id: string;
     display_name: string;
@@ -46,9 +52,15 @@ leaderboard.get("/leaderboard", async (c) => {
     bestTimeSec: row.best_time_sec ?? null,
   }));
 
-  return c.json(
-    { rows: ranked },
-    200,
-    { "Cache-Control": "public, max-age=60" },
-  );
+  const response = new Response(JSON.stringify({ rows: ranked }), {
+    status: 200,
+    headers: {
+      "Content-Type": "application/json; charset=UTF-8",
+      "Cache-Control": "public, max-age=60",
+    },
+  });
+
+  await cache.put(cacheKey, response.clone());
+
+  return response;
 });

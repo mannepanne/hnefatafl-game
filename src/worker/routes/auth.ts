@@ -11,6 +11,8 @@ import { createSession, sessionCookieOptions } from "../auth/session.js";
 const COOKIE_NAME = "hs";
 const MAX_AGE_SECONDS = 90 * 24 * 60 * 60;
 
+const RESERVED_NAMES = new Set(["me", "admin", "api", "auth", "leaderboard", "profile", "system"]);
+
 function generateVikingName(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(3));
   const suffix = Array.from(bytes)
@@ -96,6 +98,10 @@ auth.get("/auth/verify", async (c) => {
     let inserted = false;
 
     for (let attempt = 1; attempt <= 5; attempt++) {
+      if (RESERVED_NAMES.has(displayName)) {
+        displayName = generateVikingName();
+        continue;
+      }
       try {
         await c.env.DB.prepare(
           "INSERT INTO leaderboard_profiles (user_id, email, display_name) VALUES (?, ?, ?)",

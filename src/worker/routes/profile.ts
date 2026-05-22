@@ -8,6 +8,8 @@ import { sessionCookieOptions } from "../auth/session.js";
 
 const COOKIE_NAME = "hs";
 const DISPLAY_NAME_RE = /^[a-zA-Z0-9_-]{1,30}$/;
+const RESERVED_NAMES = new Set(["me", "admin", "api", "auth", "leaderboard", "profile", "system"]);
+const SYSTEM_NAME_RE = /^viking_[0-9a-f]{6}$/i;
 
 const patchSchema = z.object({
   displayName: z.string().optional(),
@@ -221,7 +223,11 @@ profile.patch("/profile/me", async (c) => {
   }
 
   if (body.displayName !== undefined) {
-    if (!DISPLAY_NAME_RE.test(body.displayName)) {
+    if (
+      !DISPLAY_NAME_RE.test(body.displayName) ||
+      RESERVED_NAMES.has(body.displayName.toLowerCase()) ||
+      SYSTEM_NAME_RE.test(body.displayName)
+    ) {
       return c.json({ error: "invalid_display_name" }, 400);
     }
   }

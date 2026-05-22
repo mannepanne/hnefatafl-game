@@ -40,6 +40,7 @@ describe("GET /api/leaderboard", () => {
   });
 
   beforeEach(async () => {
+    await (caches as unknown as { default: Cache }).default.delete(new Request(LEADERBOARD_URL));
     await env.DB.prepare("DELETE FROM game_results").run();
     await env.DB.prepare("DELETE FROM leaderboard_profiles").run();
   });
