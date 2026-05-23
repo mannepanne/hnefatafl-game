@@ -72,7 +72,6 @@ Eight phases mapped to three shippable milestones:
 ### REFERENCE/
 How-it-works documentation:
 - [testing-strategy.md](./REFERENCE/testing-strategy.md) — TDD workflow, coverage targets, Vitest pools
-- [technical-debt.md](./REFERENCE/technical-debt.md) — Known issues, accepted shortcuts
 - [environment-setup.md](./REFERENCE/environment-setup.md) — Cloudflare resource setup, secrets, Custom Domain
 - [troubleshooting.md](./REFERENCE/troubleshooting.md) — Common issues
 - [decisions/](./REFERENCE/decisions/) — Architecture Decision Records (ADRs)
@@ -157,7 +156,7 @@ bun run dev               # Local dev (Vite + Worker via @cloudflare/vite-plugin
 **Reference docs:**
 - **Cloudflare resource setup?** → [environment-setup.md](./REFERENCE/environment-setup.md)
 - **Testing strategy?** → [testing-strategy.md](./REFERENCE/testing-strategy.md)
-- **Known issues?** → [technical-debt.md](./REFERENCE/technical-debt.md)
+- **Known issues?** → GitHub Issues with `technical-debt` label
 - **Getting unstuck?** → [troubleshooting.md](./REFERENCE/troubleshooting.md)
 - **Why is it this way?** → [decisions/](./REFERENCE/decisions/) — ADRs
 

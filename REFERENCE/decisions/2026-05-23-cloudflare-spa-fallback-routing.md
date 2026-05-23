@@ -48,5 +48,5 @@ The Gmail scanner case is also resolved: bots fetch HTML and do not execute JS, 
 ## References
 
 - Related ADRs: [2026-05-12-cloudflare-only-stack.md](./2026-05-12-cloudflare-only-stack.md)
-- Technical debt: [TD-018 in technical-debt.md](../technical-debt.md) — the GET-based scanner-prefetch problem; the two-step POST fix remains the long-term solution
+- Technical debt: TD-018 — the GET-based scanner-prefetch problem; the two-step POST fix remains the long-term solution (tracked as GitHub issue)
 - PR #23: Fix magic-link sign-in (Cloudflare SPA routing intercepts verify URL)
