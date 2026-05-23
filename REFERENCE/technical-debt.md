@@ -110,10 +110,11 @@ Items here are accepted risks or pragmatic choices made during development, not 
 ### TD-018: GET-based magic-link verify is vulnerable to email-scanner prefetch
 
 - **Location:** `src/worker/routes/auth.ts` — `GET /api/auth/verify`
-- **Issue:** Some corporate email security gateways and link-preview services prefetch links in emails to check for phishing. If such a scanner fetches `GET /api/auth/verify?token=…` before the user clicks the link, the token is consumed (single-use) and the user's sign-in attempt redirects with `error=invalid`. This is a well-known challenge with GET-based one-time links.
-- **Why accepted:** Affects only users behind aggressive corporate email security gateways. Personal users and most B2C email clients do not prefetch links. The retry path (request a new link) is quick.
-- **Risk:** Low — affects a small subset of users (enterprise email security); no data leak.
-- **Future fix:** Migrate verify to a two-step flow: GET renders a "Click to continue" page, POST consumes the token. This prevents prefetch scanners from consuming the token but adds an extra round-trip.
+- **Issue:** Some corporate email security gateways and link-preview services prefetch links in emails to check for phishing. If such a scanner fetches `GET /api/auth/verify?token=…` before the user clicks the link, the token is consumed (single-use) and the user's sign-in attempt redirects with `error=invalid`. This is a well-known challenge with GET-based one-time links. Gmail's scanner (Google LLC, ASN 15169) is a confirmed real-world instance.
+- **Why accepted:** Affects only users behind aggressive corporate email security gateways and Gmail (now known). The retry path (request a new link) is quick.
+- **Risk:** Low — affects a subset of users; no data leak.
+- **Partial mitigation (PR #23):** The magic link URL now points to `/auth/verify` (a SPA path). Gmail's scanner fetches HTML and does not execute JS, so it never calls `fetch('/api/auth/verify')` — the token survives. The token is still consumed by whichever request reaches the Worker first (scanner or user in other clients), so the user-visible symptom now degrades to a "link has expired — request a fresh one" prompt rather than silent failure.
+- **Future fix:** Migrate verify to a two-step flow: GET renders a "Click to continue" page, POST consumes the token. This prevents all scanner variants from consuming the token but adds an extra round-trip.
 - **Phase introduced:** Phase 5 Chunk 2
 
 

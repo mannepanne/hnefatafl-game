@@ -157,6 +157,18 @@ The CI smoke test hits `GET /api/health` with five retries. If it still fails:
 3. If `EMAIL_PROVIDER=cloudflare`, verify the Email Sending binding is active in the Cloudflare dashboard
 4. Check rate limits: 5 magic links per email per hour, 20 per IP per hour (KV-backed, eventually consistent)
 
+### Magic-link click does nothing / user stays signed out
+
+Two known causes:
+
+**1. Cloudflare SPA fallback intercepting the verify URL**
+`not_found_handling = "single-page-application"` in `wrangler.toml` causes Cloudflare to serve `index.html` for any path that doesn't match a static file — including any `/api/` path. Browser navigation hits this fallback before the Worker sees the request. The fix (in place since PR #23) is that the email link points to `/auth/verify` (a SPA path); the SPA renders a `VerifyPage` which calls `fetch('/api/auth/verify?token=…')` via JS — JS fetch calls bypass the SPA fallback and reach the Worker. If this pattern ever needs revisiting, see [ADR: 2026-05-23-cloudflare-spa-fallback-routing.md](./decisions/2026-05-23-cloudflare-spa-fallback-routing.md).
+
+**2. Gmail / email-scanner pre-consuming the token**
+Gmail's link-scanning bot (Google LLC, ASN 15169) fetches links ~2 seconds after delivery. It fetches HTML only and does not execute JS, so the PR #23 SPA approach means Gmail's bot never calls `/api/auth/verify` — the token is preserved. For other scanner clients that do execute JS, the token will be consumed first and the user lands on the "link has expired" prompt; the fix is to request a fresh link.
+
+If users report sign-in silently failing after an email link click, check `wrangler tail` for whether `GET /api/auth/verify` is being logged at all — if absent, the SPA fallback is intercepting the request.
+
 ### Session cookie not being set
 
 - Verify the verify endpoint redirects to `APP_URL` after setting the cookie

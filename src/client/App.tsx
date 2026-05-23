@@ -11,6 +11,7 @@ import GamePage from '@/client/pages/GamePage';
 import RulesPage from '@/client/pages/RulesPage';
 import PrivacyPage from '@/client/pages/PrivacyPage';
 import SignInPage from '@/client/pages/SignInPage';
+import VerifyPage from '@/client/pages/VerifyPage';
 import LeaderboardPage from '@/client/pages/LeaderboardPage';
 import ProfilePage from '@/client/pages/ProfilePage';
 import PlaceholderPage from '@/client/pages/PlaceholderPage';
@@ -24,6 +25,7 @@ function getInitialView(): AppView {
   const path = window.location.pathname;
   if (path === '/privacy') return 'privacy';
   if (path === '/sign-in') return 'signin';
+  if (path === '/auth/verify') return 'verifying';
   return 'menu';
 }
 
@@ -67,6 +69,22 @@ export function App() {
 
   if (view === 'signin') {
     return <SignInPage onBack={() => setView('menu')} />;
+  }
+
+  if (view === 'verifying') {
+    return (
+      <VerifyPage
+        onSuccess={(user) => {
+          window.history.replaceState(null, '', '/');
+          setCurrentUser(user);
+          setView('menu');
+        }}
+        onFailure={() => {
+          window.history.replaceState(null, '', '/sign-in?error=invalid');
+          setView('signin');
+        }}
+      />
+    );
   }
 
   if (view === 'leaderboard') {
