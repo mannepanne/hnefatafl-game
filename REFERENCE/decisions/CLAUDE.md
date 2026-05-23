@@ -131,6 +131,8 @@ grep -r "authentication" REFERENCE/decisions/
 
 **Format:** Listed chronologically (newest first)
 
+- [2026-05-23 — Route SPA-handled paths separately from Worker API paths](./2026-05-23-cloudflare-spa-fallback-routing.md) — Cloudflare's `not_found_handling=single-page-application` intercepts browser navigation before the Worker; JS `fetch()` bypasses it. Any URL needing Worker processing must use `/api/` or a SPA path + JS fetch two-hop.
+- [2026-05-22 — Leaderboard side/difficulty filters deferred](./2026-05-22-leaderboard-filter-deferral.md) — Phase 6 ships without per-side/per-difficulty filter controls; single ranked list is sufficient for v1.0 and avoids premature UI complexity.
 - [2026-05-17 — Pin R3F to v8, Drei to v9, three.js to 0.176.0 for React 18 compatibility](./2026-05-17-r3f-r18-version-lock.md) — R3F v9 requires React 19; exact-pin the trio to the last tested set that works with React 18. Re-evaluate when migrating to React 19 in v0.2.
 - [2026-05-16 — `getValidMoves` and `getAllMovesForSide` accept `GameState`, not raw board](./2026-05-16-getvalidmoves-state-signature.md) — full `GameState` parameter instead of `(Piece | null)[][]`; one explicit cast at the single call site in `makeMove` where only a locally-built board is available.
 - [2026-05-16 — Phase 2 purity boundary — injectable dependencies, dropped UI state](./2026-05-16-phase2-purity-boundary.md) — `Math.random`, `Date.now()`, and `IdCounter` are injectable; `selectedPiece`/`validMoves`/`lastMove` removed from `GameState`. Enables deterministic tests without module mocking.
