@@ -129,7 +129,7 @@ The draw cap fires last. A decisive win on exactly move 500 is recorded correctl
 
 Jitter (random noise on root-ply scores) prevents deterministic play from always choosing the same move in equivalent positions.
 
-No alpha-beta pruning is implemented — see TD-004 (tracked as GitHub issue).
+No alpha-beta pruning is implemented — see [TD-004 (#28)](https://github.com/mannepanne/hnefatafl-game/issues/28).
 
 ### Evaluator factors (`evaluateBoard`)
 

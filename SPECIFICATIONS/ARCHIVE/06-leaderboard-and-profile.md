@@ -319,7 +319,7 @@ Switch to SWR if: (a) bundle size delta exceeds 5 KB after tree-shaking measurem
 - [ ] Manual checklist above completed
 - [ ] No `console.log` or debug code
 - [ ] No secrets in code
-- [ ] REFERENCE/technical-debt.md updated if any new debt introduced
+- [ ] New debt filed as GitHub issue with `technical-debt` label if introduced
 - [ ] ADR filed for leaderboard filter deferral
 
 ---
@@ -415,4 +415,4 @@ Extremely unlikely (1-in-16M per pair), but if it happens the UPDATE will abort 
 - [Master specification](./ORIGINAL_IDEA/project-outline.md) — original vision
 - [Phase 5 (archived)](./ARCHIVE/05-magic-link-auth.md) — previous phase
 - [testing-strategy.md](../REFERENCE/testing-strategy.md) — testing approach
-- [technical-debt.md](../REFERENCE/technical-debt.md) — debt tracker
+- [GitHub Issues (`technical-debt` label)](https://github.com/mannepanne/hnefatafl-game/issues?q=label%3Atechnical-debt) — debt tracker

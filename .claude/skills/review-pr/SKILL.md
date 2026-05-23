@@ -181,7 +181,7 @@ Follow the two-reviewer flow:
 
 After posting, give a one-line status: tier, recommendation (approve / request changes / block), and link to the PR comment.
 
-Then run the follow-through protocol in `[.claude/skills/post-review-follow-through.md](../post-review-follow-through.md)` — re-bucket findings by action tier, surface decisions, and create GitHub issues for anything genuinely out of scope.
+Then run the follow-through protocol in [.claude/skills/post-review-follow-through.md](../post-review-follow-through.md) — re-bucket findings by action tier, surface decisions, and create GitHub issues for anything genuinely out of scope.
 
 If tier was `light` or `standard` and the review returned no findings, skip the protocol and add:
 *"Run `/review-pr-team N` if you want deeper multi-perspective analysis."*

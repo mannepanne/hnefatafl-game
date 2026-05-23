@@ -231,7 +231,7 @@ No new user-visible features in Phase 4. Verify via the running dev server:
 - [ ] `bun run db:apply:local` — both migrations applied cleanly
 - [ ] `site_stats` singleton row confirmed in local D1 (`wrangler d1 execute hnefatafl-db --local --command "SELECT * FROM site_stats"`)
 - [ ] No KV reads/writes for the counter in `stats.ts`
-- [ ] REFERENCE/technical-debt.md updated if new debt introduced
+- [ ] New debt filed as GitHub issue with `technical-debt` label if introduced
 
 ---
 

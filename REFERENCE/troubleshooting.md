@@ -20,7 +20,7 @@ Session method is not implemented
 
 This is a known `@cloudflare/vitest-pool-workers` limitation — not a bug in our code. Coverage HTML is still generated for the `shared` and `client` pools. Use `bun run test` for normal test runs; coverage reports are informational only.
 
-See TD-017.
+See [TD-017 (#38)](https://github.com/mannepanne/hnefatafl-game/issues/38).
 
 ### `bun test` vs `bun run test`
 
@@ -88,7 +88,7 @@ This writes `worker-configuration.d.ts` (gitignored). The `postinstall` script r
 
 - Check that `SESSION_SECRET` is set in `wrangler.test.toml` (under `[vars]`) — it needs a non-empty value for HMAC tests to work
 - Check for race conditions: each test should set up its own D1 state; shared state between tests causes ordering-dependent failures
-- Verify `wrangler.test.toml` is in sync with `wrangler.toml` — see TD-017
+- Verify `wrangler.test.toml` is in sync with `wrangler.toml` — see [TD-017 (#38)](https://github.com/mannepanne/hnefatafl-game/issues/38)
 
 ### Coverage not meeting targets
 
@@ -136,7 +136,7 @@ bunx wrangler rollback           # Roll back to the previous deployment (fastest
 bun run deploy                   # Deploy current local build
 ```
 
-See TD-003 for why `workflow_dispatch` isn't enabled in CI.
+See [TD-003 (#27)](https://github.com/mannepanne/hnefatafl-game/issues/27) for why `workflow_dispatch` isn't enabled in CI.
 
 ### Smoke test fails after deploy
 
