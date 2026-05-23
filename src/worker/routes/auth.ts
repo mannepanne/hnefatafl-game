@@ -64,7 +64,7 @@ auth.post("/auth/request-link", async (c) => {
   await c.env.KV.put(emailKey, String(emailHits + 1), { expirationTtl: RATE_WINDOW_TTL });
   await c.env.KV.put(ipKey, String(ipHits + 1), { expirationTtl: RATE_WINDOW_TTL });
 
-  const url = `${c.env.APP_URL}/api/auth/verify?token=${token}`;
+  const url = `${c.env.APP_URL}/auth/verify?token=${token}`;
   const emailer = createEmailer(c.env);
   await emailer.sendMagicLink(email, url);
 

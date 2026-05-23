@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import { isPlaceholderView, type AppView } from '../../../src/client/state/appView';
 
-const REAL_VIEWS: AppView[] = ['menu', 'game', 'rules', 'privacy', 'signin', 'leaderboard', 'profile'];
+const REAL_VIEWS: AppView[] = ['menu', 'game', 'rules', 'privacy', 'signin', 'verifying', 'leaderboard', 'profile'];
 const PLACEHOLDER_VIEWS: AppView[] = ['contact', 'admin'];
 
 describe('isPlaceholderView', () => {

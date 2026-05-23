@@ -8,6 +8,7 @@ export type AppView =
   | 'privacy'
   | 'leaderboard'
   | 'signin'
+  | 'verifying'
   | 'contact'
   | 'profile'
   | 'admin';
