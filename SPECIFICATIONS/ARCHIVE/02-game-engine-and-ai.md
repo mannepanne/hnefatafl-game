@@ -311,7 +311,7 @@ When `state.moveCount` reaches `MAX_MOVES` (default 500), `makeMove` returns a s
 - **Risk:** Low. The reference-position suite is the real faithful-port guarantee; the regression detector is belt-and-braces.
 - **Future fix:** Promote to gating once we've verified it's stable over many runs.
 
-See [technical-debt.md](../REFERENCE/technical-debt.md).
+Track deferred items as GitHub issues with the `technical-debt` label.
 
 ---
 

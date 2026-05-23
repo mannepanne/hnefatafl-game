@@ -438,7 +438,7 @@ Accounts introduce email storage and session cookies — the privacy policy must
 - **Risk:** Low — the deletion path exists; it just requires a direct API call or admin action in Phase 5.
 - **Future fix:** Phase 8 profile page: add a "Delete account" button that calls `DELETE /api/profile/me`.
 
-See [technical-debt.md](../REFERENCE/technical-debt.md) for full tracker.
+Track deferred items as GitHub issues with the `technical-debt` label.
 
 ---
 
@@ -487,6 +487,6 @@ Phase 5 was split into three PRs:
 - [Root CLAUDE.md](../CLAUDE.md) — project navigation
 - [testing-strategy.md](../REFERENCE/testing-strategy.md) — testing approach and coverage requirements
 - [environment-setup.md](../REFERENCE/environment-setup.md) — secrets, Cloudflare resource setup
-- [technical-debt.md](../REFERENCE/technical-debt.md) — debt tracker
+- [GitHub Issues (`technical-debt` label)](https://github.com/mannepanne/hnefatafl-game/issues?q=label%3Atechnical-debt) — debt tracker
 - [Phase 4 (archived)](./ARCHIVE/04-d1-schema-and-anonymous-stats.md) — D1 schema reference
 - [Phase 6 (stub)](./06-leaderboard-and-profile.md) — next phase; editable username lives here

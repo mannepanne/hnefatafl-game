@@ -296,7 +296,7 @@ None. KV holds the counter and rate-limit buckets.
 - **Risk:** Low. Visible as occasional jank on low-end devices.
 - **Future fix:** Wrap the AI module in a Web Worker; remove the simulated delay or shorten it.
 
-See [technical-debt.md](../REFERENCE/technical-debt.md).
+Track deferred items as GitHub issues with the `technical-debt` label.
 
 ---
 
