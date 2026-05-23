@@ -36,10 +36,12 @@ export function App() {
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
 
   useEffect(() => {
+    // Skip during verify flow — VerifyPage calls fetchCurrentUser itself after the token exchange.
+    if (view === 'verifying') return;
     fetchCurrentUser()
       .then(user => setCurrentUser(user))
       .catch(() => setCurrentUser(null));
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleStartGame = (side: Side, difficulty: Difficulty) => {
     setGameConfig({ side, difficulty });
