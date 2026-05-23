@@ -36,6 +36,8 @@ export function App() {
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
 
   useEffect(() => {
+    // VerifyPage handles its own auth check after the token exchange completes.
+    if (getInitialView() === 'verifying') return;
     fetchCurrentUser()
       .then(user => setCurrentUser(user))
       .catch(() => setCurrentUser(null));
