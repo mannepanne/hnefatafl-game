@@ -166,8 +166,14 @@ export function TexturedPieceBody({
     right: getTextureUrl(pieceType, 'right'),
   }), [pieceType]);
 
+  // Shift the planes down so the illustrated feet land at y=0 (= REST_Y in world space).
+  // The 1152×921 sources resize to 1024×1024 with contain-fit letterboxing; measured
+  // UV positions of the artwork feet: warriors ~14.5% from bottom, kings ~12.8%.
+  // Formula: planeHeight*(0.5 - uvFeet) centres the plane so the feet sit at group y=0.
+  const uvFeet = pieceType === 'king' ? 0.128 : 0.145;
+  const bodyY = planeHeight * (0.5 - uvFeet);
   return (
-    <group position={[0, planeHeight / 2, 0]}>
+    <group position={[0, bodyY, 0]}>
       <TexturePlane
         frontUrl={urls.front}
         backUrl={urls.back}
