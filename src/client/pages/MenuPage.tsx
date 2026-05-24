@@ -7,7 +7,6 @@ import type { Side, Difficulty } from '@/shared/game/types';
 import type { CurrentUser } from '@/client/lib/api';
 import { Button } from '@/client/components/ui/button';
 import { fetchAnonymousGamesCount } from '@/client/lib/api';
-import UserMenu from '@/client/components/UserMenu';
 
 const difficulties: { key: Difficulty; name: string; description: string; icon: string }[] = [
   { key: 'thrall', name: 'Thrall', description: 'A forgiving opponent. Good for learning the game.', icon: '🛡️' },
@@ -21,12 +20,11 @@ interface MenuPageProps {
   onShowRules: () => void;
   onShowPrivacy: () => void;
   onSignIn: () => void;
-  onSignedOut: () => void;
   onShowLeaderboard: () => void;
   onShowProfile: () => void;
 }
 
-export default function MenuPage({ currentUser, onStartGame, onShowRules, onShowPrivacy, onSignIn, onSignedOut, onShowLeaderboard, onShowProfile }: MenuPageProps) {
+export default function MenuPage({ currentUser, onStartGame, onShowRules, onShowPrivacy, onSignIn, onShowLeaderboard, onShowProfile }: MenuPageProps) {
   const [selectedSide, setSelectedSide] = useState<Side>('defenders');
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>('karl');
   const [gamesCount, setGamesCount] = useState<number | null>(null);
@@ -164,48 +162,47 @@ export default function MenuPage({ currentUser, onStartGame, onShowRules, onShow
           Begin Battle
         </Button>
 
-        {/* Secondary links */}
-        <div className="flex justify-center gap-6 mt-6 flex-wrap">
-          <button
-            onClick={onShowRules}
-            className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
-          >
-            How to Play
-          </button>
-          <span className="text-[#c4b8a8]">|</span>
-          <button
-            onClick={onShowLeaderboard}
-            className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
-          >
-            Leaderboard
-          </button>
-          <span className="text-[#c4b8a8]">|</span>
-          {currentUser ? (
-            <>
+        {/* Secondary links — two rows */}
+        <div className="flex flex-col items-center gap-2 mt-6">
+          <div className="flex justify-center gap-6">
+            <button
+              onClick={onShowLeaderboard}
+              className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
+            >
+              Leaderboard
+            </button>
+            <span className="text-[#c4b8a8]">|</span>
+            {currentUser ? (
               <button
                 onClick={onShowProfile}
                 className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
               >
                 Profile
               </button>
-              <span className="text-[#c4b8a8]">|</span>
-              <UserMenu displayName={currentUser.displayName} onSignedOut={onSignedOut} />
-            </>
-          ) : (
+            ) : (
+              <button
+                onClick={onSignIn}
+                className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
+              >
+                Sign In
+              </button>
+            )}
+          </div>
+          <div className="flex justify-center gap-6">
             <button
-              onClick={onSignIn}
+              onClick={onShowRules}
               className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
             >
-              Sign In
+              How to Play
             </button>
-          )}
-          <span className="text-[#c4b8a8]">|</span>
-          <button
-            onClick={onShowPrivacy}
-            className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
-          >
-            Privacy
-          </button>
+            <span className="text-[#c4b8a8]">|</span>
+            <button
+              onClick={onShowPrivacy}
+              className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
+            >
+              Privacy
+            </button>
+          </div>
         </div>
       </div>
     </div>

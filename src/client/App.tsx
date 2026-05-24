@@ -121,7 +121,6 @@ export function App() {
       onShowRules={() => setView('rules')}
       onShowPrivacy={() => setView('privacy')}
       onSignIn={() => setView('signin')}
-      onSignedOut={() => setCurrentUser(null)}
       onShowLeaderboard={() => setView('leaderboard')}
       onShowProfile={() => setView('profile')}
     />
