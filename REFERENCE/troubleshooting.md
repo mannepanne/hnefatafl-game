@@ -28,14 +28,14 @@ See [TD-017 (#38)](https://github.com/mannepanne/hnefatafl-game/issues/38).
 
 ### CSRF middleware rejects requests in tests
 
-State-mutating routes (`POST`, `DELETE`, `PATCH`) require an `Origin` header matching `APP_URL` (set in `wrangler.test.toml`). If a test is getting a `403 Forbidden` unexpectedly:
+State-mutating routes (`POST`, `DELETE`, `PATCH`) require an `Origin` header matching `APP_URL`. If a test is getting a `403 Forbidden` unexpectedly:
 
 ```typescript
-// Add this header to POST/DELETE requests in worker tests
-headers: { "Content-Type": "application/json", Origin: "http://localhost" }
+// Add this header to POST/DELETE/PATCH requests in worker tests
+headers: { "Content-Type": "application/json", Origin: new URL(env.APP_URL).origin }
 ```
 
-Check `wrangler.test.toml` for the `APP_URL` value; the `Origin` must match exactly.
+Read `env.APP_URL` at runtime rather than hardcoding a URL. `@cloudflare/vitest-pool-workers` loads `.dev.vars` during test runs, so `.dev.vars` overrides the `APP_URL` in `wrangler.test.toml`. Tests that hardcode the production URL will get a `403` whenever `.dev.vars` is present locally.
 
 ### Worker test: `env.SESSION_SECRET` type error
 

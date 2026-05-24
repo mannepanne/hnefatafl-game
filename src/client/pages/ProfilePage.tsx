@@ -1,4 +1,4 @@
-// ABOUT: Profile page — seven sections: identity, mastery, win rate, recent games, privacy, admin, sign out.
+// ABOUT: Profile page — six body sections: identity, mastery, win rate, recent games, privacy, admin. Sign out is header chrome.
 // ABOUT: Data fetched via React Query hooks; PATCH propagates display name change to App.
 
 import { useState, useEffect } from 'react';
@@ -129,7 +129,13 @@ export default function ProfilePage({ onBack, onShowAdmin, onSignedOut, onDispla
           &larr; Back
         </button>
         <h1 className="text-[#3a2a1a] text-sm tracking-[0.2em] uppercase font-semibold">Profile</h1>
-        <div className="w-16" />
+        <button
+          onClick={handleSignOut}
+          className="flex items-center gap-1.5 text-[#8b7a68] hover:text-[#3a2a1a] transition-colors text-sm tracking-wider uppercase"
+        >
+          <LogOut className="w-4 h-4" />
+          Sign Out
+        </button>
       </div>
 
       <ScrollArea className="flex-1">
@@ -298,12 +304,6 @@ export default function ProfilePage({ onBack, onShowAdmin, onSignedOut, onDispla
                     );
                   })()}
 
-                </div>
-                {/* End left column */}
-
-                {/* Right column */}
-                <div className="space-y-6">
-
                   {/* Section 4: Recent Games */}
                   <div className="bg-white/70 rounded-lg p-6 border border-[#c4b8a8]">
                     <h3 className="text-[#8b7a68] text-[10px] tracking-[0.2em] uppercase mb-5">Recent Games</h3>
@@ -347,6 +347,12 @@ export default function ProfilePage({ onBack, onShowAdmin, onSignedOut, onDispla
                       </div>
                     )}
                   </div>
+
+                </div>
+                {/* End left column */}
+
+                {/* Right column */}
+                <div className="space-y-6">
 
                   {/* Section 5: Identity editor */}
                   <div className="bg-white/70 rounded-lg p-6 border border-[#c4b8a8] space-y-4">
@@ -426,16 +432,6 @@ export default function ProfilePage({ onBack, onShowAdmin, onSignedOut, onDispla
                 </div>
               )}
 
-              {/* Section 7b: Sign Out */}
-              <div className="pt-2">
-                <button
-                  onClick={handleSignOut}
-                  className="w-full flex items-center justify-center gap-2 text-[#8b7a68] hover:text-[#3a2a1a] transition-colors text-sm tracking-wider"
-                >
-                  <LogOut className="w-4 h-4" />
-                  Sign Out
-                </button>
-              </div>
             </>
           )}
         </div>
