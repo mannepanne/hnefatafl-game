@@ -119,7 +119,7 @@ Replace this template guidance with your actual phase list when you:
 
 Development is organised into eight sequential phases mapped to three shippable milestones. Each phase includes scope, acceptance criteria, testing strategy, and PR workflow.
 
-**Current phase:** Phase 7 — R2-textured pieces. Implementation in progress on `feature/phase-7-textured-pieces`.
+**Current phase:** Phase 8 — admin and contact form. Phase 7 shipped.
 
 ### v0.1 — Anonymous play
 
@@ -145,8 +145,8 @@ Development is organised into eight sequential phases mapped to three shippable 
 6. **[06-leaderboard-and-profile.md](./ARCHIVE/06-leaderboard-and-profile.md)** ✓ complete
    Leaderboard page, profile page with donut chart. **Shipped.**
 
-7. **[07-r2-textured-pieces.md](./07-r2-textured-pieces.md)** — *in progress*
-   R2-hosted textured piece style with GLSL shader.
+7. **[07-r2-textured-pieces.md](./ARCHIVE/07-r2-textured-pieces.md)** ✓ complete
+   Textured piece style with GLSL shader, bundled static assets via `[assets]` binding. **Shipped.**
 
 8. **[08-admin-and-contact.md](./08-admin-and-contact.md)** — *stub spec*
    Admin panel, contact form, Turnstile, final feature-parity sweep. **v1.0 ships at the end of this phase.**

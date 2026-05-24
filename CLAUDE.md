@@ -40,7 +40,7 @@ When asked to remember anything, add project memory in this CLAUDE.md (project r
 
 **Key integrations:** none external. Everything runs on Cloudflare. See ADR [2026-05-12-cloudflare-only-stack.md](./REFERENCE/decisions/2026-05-12-cloudflare-only-stack.md).
 
-**Current status:** Phase 6 (leaderboard + profile) complete — Chunk A (API/data, PR #21) and Chunk B (frontend) both shipped. Phase 7 (R2-textured pieces) is next.
+**Current status:** Phase 7 (textured piece style) complete — bundled static assets via `[assets]` binding, GLSL shader, style toggle. Phase 8 (admin and contact) is next.
 
 ## Implementation phases
 
@@ -57,12 +57,12 @@ Eight phases mapped to three shippable milestones:
 
 **v1.0 — Full game**
 6. [06-leaderboard-and-profile.md](./SPECIFICATIONS/ARCHIVE/06-leaderboard-and-profile.md) — Leaderboard + profile pages ✓
-7. [07-r2-textured-pieces.md](./SPECIFICATIONS/07-r2-textured-pieces.md) — Textured piece style, bundled assets via `[assets]` binding — *in progress*
+7. [07-r2-textured-pieces.md](./SPECIFICATIONS/ARCHIVE/07-r2-textured-pieces.md) — Textured piece style, bundled assets via `[assets]` binding ✓
 8. [08-admin-and-contact.md](./SPECIFICATIONS/08-admin-and-contact.md) — Admin panel + contact form, v1.0 ships (stub spec)
 
 **Phase 8 is a stub.** It captures shape and dependencies; gets re-drafted in full when its turn comes.
 
-**Current phase:** Phase 7 (textured pieces) — implementation in progress on `feature/phase-7-textured-pieces`.
+**Current phase:** Phase 8 — admin panel and contact form. Phase 7 shipped.
 
 ### SPECIFICATIONS/
 - Numbered phase files (active work-in-progress)

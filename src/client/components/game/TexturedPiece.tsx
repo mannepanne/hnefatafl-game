@@ -134,6 +134,11 @@ function TexturePlane({
   );
 }
 
+// ─── Tint constants ─────────────────────────────────────────
+// Module-level so the useMemo dep identity in TexturePlane is stable across re-renders.
+const TINT_DEFENDER: [number, number, number] = [1.0, 1.0, 1.0];
+const TINT_ATTACKER: [number, number, number] = [0.55, 0.40, 0.28];
+
 // ─── Reusable body (cross-planes only) ─────────────────────
 // Exported so the capture animation can reuse the textured look.
 // Base sits at y=0 of this component; the top extends upward from there.
@@ -154,9 +159,7 @@ export function TexturedPieceBody({
   const planeWidth = 1.1 * scale;
   const planeHeight = 1.25 * scale;
 
-  const tint: [number, number, number] = isDefender
-    ? [1.0, 1.0, 1.0]
-    : [0.55, 0.40, 0.28];
+  const tint = isDefender ? TINT_DEFENDER : TINT_ATTACKER;
   const tintStrength = isDefender ? 0.0 : 0.7;
 
   const urls = useMemo(() => ({
