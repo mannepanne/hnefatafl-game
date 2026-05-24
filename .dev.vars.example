@@ -14,6 +14,11 @@ EMAIL_PROVIDER=dev
 
 # APP_URL is used to construct magic-link verify URLs sent in emails.
 # For local dev, point it at the Vite dev server.
+#
+# NOTE: @cloudflare/vitest-pool-workers also loads .dev.vars, so this value
+# is active during `bun run test` too. Tests must read APP_URL from env at
+# runtime (env.APP_URL) rather than hardcoding the production URL, otherwise
+# they will fail whenever .dev.vars is present.
 APP_URL=http://localhost:5173
 
 # SESSION_SECRET signs HMAC-SHA256 session cookies.
