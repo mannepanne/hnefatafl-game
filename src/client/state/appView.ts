@@ -46,3 +46,9 @@ export const PATH_TO_VIEW: Record<string, AppView> = {
   '/game': 'game',
   '/auth/verify': 'verifying',
 };
+
+// Normalises a raw pathname before lookup: lowercases and strips trailing slash (except '/').
+export function normalizePath(path: string): string {
+  const lower = path.toLowerCase();
+  return lower.length > 1 ? lower.replace(/\/$/, '') : lower;
+}

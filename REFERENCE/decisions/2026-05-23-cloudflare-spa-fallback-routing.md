@@ -50,3 +50,4 @@ The Gmail scanner case is also resolved: bots fetch HTML and do not execute JS, 
 - Related ADRs: [2026-05-12-cloudflare-only-stack.md](./2026-05-12-cloudflare-only-stack.md)
 - Technical debt: TD-018 — the GET-based scanner-prefetch problem; the two-step POST fix remains the long-term solution (tracked as GitHub issue)
 - PR #23: Fix magic-link sign-in (Cloudflare SPA routing intercepts verify URL)
+- PR #44: Add URL slugs for all navigable views — extends the SPA fallback pattern to a full catalogue of user-facing paths (`/how-to-play`, `/privacy`, `/leaderboard`, `/sign-in`, `/profile`, `/game`), all deep-linkable via the same `not_found_handling = "single-page-application"` fallback

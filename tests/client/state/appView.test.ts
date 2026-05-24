@@ -1,7 +1,7 @@
-// ABOUT: Tests for AppView union, isPlaceholderView helper, and URL routing maps.
+// ABOUT: Tests for AppView union, isPlaceholderView helper, URL routing maps, and normalizePath.
 
 import { describe, it, expect } from 'vitest';
-import { isPlaceholderView, VIEW_TO_PATH, PATH_TO_VIEW, type AppView } from '../../../src/client/state/appView';
+import { isPlaceholderView, VIEW_TO_PATH, PATH_TO_VIEW, normalizePath, type AppView } from '../../../src/client/state/appView';
 
 const REAL_VIEWS: AppView[] = ['menu', 'game', 'rules', 'privacy', 'signin', 'verifying', 'leaderboard', 'profile'];
 const PLACEHOLDER_VIEWS: AppView[] = ['contact', 'admin'];
@@ -50,4 +50,12 @@ describe('PATH_TO_VIEW', () => {
   it('maps /profile to profile', () => expect(PATH_TO_VIEW['/profile']).toBe('profile'));
   it('maps /game to game', () => expect(PATH_TO_VIEW['/game']).toBe('game'));
   it('maps /auth/verify to verifying', () => expect(PATH_TO_VIEW['/auth/verify']).toBe('verifying'));
+});
+
+describe('normalizePath', () => {
+  it('preserves / unchanged', () => expect(normalizePath('/')).toBe('/'));
+  it('strips trailing slash', () => expect(normalizePath('/privacy/')).toBe('/privacy'));
+  it('lowercases the path', () => expect(normalizePath('/LEADERBOARD')).toBe('/leaderboard'));
+  it('strips trailing slash and lowercases', () => expect(normalizePath('/How-To-Play/')).toBe('/how-to-play'));
+  it('does not strip the root slash', () => expect(normalizePath('/')).toBe('/'));
 });

@@ -1,9 +1,9 @@
 // ABOUT: Top-level React component — state-machine SPA router with URL synchronisation.
 // ABOUT: Navigation is a single AppView union; history.pushState keeps the URL in sync.
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import type { Side, Difficulty } from '@/shared/game/types';
-import { type AppView, isPlaceholderView, VIEW_TO_PATH, PATH_TO_VIEW } from '@/client/state/appView';
+import { type AppView, isPlaceholderView, VIEW_TO_PATH, PATH_TO_VIEW, normalizePath } from '@/client/state/appView';
 import type { CurrentUser } from '@/client/lib/api';
 import { fetchCurrentUser } from '@/client/lib/api';
 import MenuPage from '@/client/pages/MenuPage';
@@ -23,7 +23,7 @@ interface GameConfig {
 
 // /game requires active game state; direct URL navigation falls back to menu.
 function viewForPath(path: string): AppView {
-  const view = PATH_TO_VIEW[path] ?? 'menu';
+  const view = PATH_TO_VIEW[normalizePath(path)] ?? 'menu';
   return view === 'game' ? 'menu' : view;
 }
 
@@ -55,7 +55,7 @@ export function App() {
   // Handle browser back/forward buttons.
   useEffect(() => {
     const handlePopState = () => {
-      const path = window.location.pathname;
+      const path = normalizePath(window.location.pathname);
       const nextView = PATH_TO_VIEW[path] ?? 'menu';
       if (nextView === 'game') {
         if (gameInProgress.current) {
@@ -66,17 +66,19 @@ export function App() {
         }
         return;
       }
+      // Navigating away from a game via browser back/forward clears the in-progress flag.
+      gameInProgress.current = false;
       setView(nextView);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const navigate = (newView: AppView) => {
+  const navigate = useCallback((newView: AppView) => {
     const path = VIEW_TO_PATH[newView];
     if (path) window.history.pushState(null, '', path);
     setView(newView);
-  };
+  }, []);
 
   const handleStartGame = (side: Side, difficulty: Difficulty) => {
     setGameConfig({ side, difficulty });
