@@ -165,4 +165,35 @@ describe('ProfilePage', () => {
 
     expect(screen.getByRole('button', { name: /admin panel/i })).toBeInTheDocument();
   });
+
+  describe('handleSave payload', () => {
+    it('omits displayName when only isPublic has changed', () => {
+      const mutate = vi.fn();
+      mockUsePatchProfile.mockReturnValue({ mutate, isPending: false } as unknown as ReturnType<typeof usePatchProfile>);
+      setupDefaultMocks({ ...profileWithGames, isPublic: false });
+      mockUsePatchProfile.mockReturnValue({ mutate, isPending: false } as unknown as ReturnType<typeof usePatchProfile>);
+      renderPage();
+
+      fireEvent.click(screen.getByRole('switch'));
+      fireEvent.click(screen.getByRole('button', { name: /save changes/i }));
+
+      expect(mutate).toHaveBeenCalledOnce();
+      const [payload] = mutate.mock.calls[0];
+      expect(payload).not.toHaveProperty('displayName');
+      expect(payload).toHaveProperty('isPublic', true);
+    });
+
+    it('includes displayName when the user has edited it', () => {
+      const mutate = vi.fn();
+      mockUsePatchProfile.mockReturnValue({ mutate, isPending: false } as unknown as ReturnType<typeof usePatchProfile>);
+      renderPage();
+
+      fireEvent.change(screen.getByRole('textbox'), { target: { value: 'custom_name' } });
+      fireEvent.click(screen.getByRole('button', { name: /save changes/i }));
+
+      expect(mutate).toHaveBeenCalledOnce();
+      const [payload] = mutate.mock.calls[0];
+      expect(payload).toHaveProperty('displayName', 'custom_name');
+    });
+  });
 });

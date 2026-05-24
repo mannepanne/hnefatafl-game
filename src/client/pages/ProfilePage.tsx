@@ -94,8 +94,11 @@ export default function ProfilePage({ onBack, onShowAdmin, onSignedOut, onDispla
 
   const handleSave = () => {
     setSaveError(null);
+    const trimmed = displayName.trim();
+    const patch: { displayName?: string; isPublic: boolean } = { isPublic };
+    if (trimmed !== profile?.displayName) patch.displayName = trimmed;
     patchProfile.mutate(
-      { displayName: displayName.trim(), isPublic },
+      patch,
       {
         onSuccess: (result) => {
           if ('error' in result) {
