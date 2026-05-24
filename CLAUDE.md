@@ -57,12 +57,12 @@ Eight phases mapped to three shippable milestones:
 
 **v1.0 — Full game**
 6. [06-leaderboard-and-profile.md](./SPECIFICATIONS/ARCHIVE/06-leaderboard-and-profile.md) — Leaderboard + profile pages ✓
-7. [07-r2-textured-pieces.md](./SPECIFICATIONS/07-r2-textured-pieces.md) — R2-hosted textured piece style (stub spec)
+7. [07-r2-textured-pieces.md](./SPECIFICATIONS/07-r2-textured-pieces.md) — Textured piece style, bundled assets via `[assets]` binding — *in progress*
 8. [08-admin-and-contact.md](./SPECIFICATIONS/08-admin-and-contact.md) — Admin panel + contact form, v1.0 ships (stub spec)
 
-**Phases 7–8 are stubs.** They capture shape and dependencies; each gets re-drafted in full when its turn comes, using [`SPECIFICATIONS/00-TEMPLATE-phase.md`](./SPECIFICATIONS/00-TEMPLATE-phase.md).
+**Phase 8 is a stub.** It captures shape and dependencies; gets re-drafted in full when its turn comes.
 
-**Current phase:** Phase 7 (R2-textured pieces) — not yet started.
+**Current phase:** Phase 7 (textured pieces) — implementation in progress on `feature/phase-7-textured-pieces`.
 
 ### SPECIFICATIONS/
 - Numbered phase files (active work-in-progress)
