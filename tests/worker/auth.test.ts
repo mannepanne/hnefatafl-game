@@ -7,9 +7,8 @@ import { phase5Migrations } from "../helpers/migrations";
 import { createSession } from "@/worker/auth/session";
 
 // Tests hit the worker at https://example.com (cloudflare:test default).
-// APP_URL in wrangler.toml is https://hnefatafl.hultberg.org — redirects go there.
+// APP_URL is read from env so .dev.vars overrides don't break the assertions.
 const BASE = "https://example.com";
-const APP_URL = "https://hnefatafl.hultberg.org";
 const REQUEST_LINK_URL = `${BASE}/api/auth/request-link`;
 const SIGN_OUT_URL = `${BASE}/api/auth/sign-out`;
 
@@ -129,7 +128,7 @@ describe("GET /api/auth/verify", () => {
     });
 
     expect(res.status).toBe(302);
-    expect(res.headers.get("Location")).toBe(APP_URL);
+    expect(res.headers.get("Location")).toBe(env.APP_URL);
 
     const setCookieHeader = res.headers.get("Set-Cookie");
     expect(setCookieHeader).not.toBeNull();
@@ -256,7 +255,7 @@ describe("POST /api/auth/sign-out", () => {
     });
 
     expect(res.status).toBe(302);
-    expect(res.headers.get("Location")).toBe(APP_URL);
+    expect(res.headers.get("Location")).toBe(env.APP_URL);
 
     const setCookieHeader = res.headers.get("Set-Cookie");
     expect(setCookieHeader).toContain("hs=");

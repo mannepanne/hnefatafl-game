@@ -256,8 +256,6 @@ describe("GET /api/profile/me/recent-games", () => {
 // ─── PATCH /api/profile/me ────────────────────────────────────────────────────
 
 describe("PATCH /api/profile/me", () => {
-  const PATCH_ORIGIN = "https://hnefatafl.hultberg.org";
-
   beforeAll(async () => {
     await applyD1Migrations(env.DB, phase6Migrations);
   });
@@ -273,7 +271,7 @@ describe("PATCH /api/profile/me", () => {
   ): Promise<Response> {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
-      Origin: PATCH_ORIGIN,
+      Origin: new URL(env.APP_URL).origin,
     };
     if (cookie) headers["Cookie"] = cookie;
     return SELF.fetch(PROFILE_ME_URL, {
