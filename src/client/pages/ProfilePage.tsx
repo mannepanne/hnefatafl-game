@@ -1,4 +1,4 @@
-// ABOUT: Profile page — seven sections: identity, mastery, win rate, recent games, privacy, admin, sign out.
+// ABOUT: Profile page — six body sections: identity, mastery, win rate, recent games, privacy, admin. Sign out is header chrome.
 // ABOUT: Data fetched via React Query hooks; PATCH propagates display name change to App.
 
 import { useState, useEffect } from 'react';

@@ -143,7 +143,7 @@ describe("POST /api/games", () => {
 - Use `SELF.fetch(...)` to hit routes through the full middleware stack (session, CSRF)
 - Set up D1 state in `beforeEach`; there is no automatic reset between tests — clean up explicitly or use unique IDs
 - Use `createSession` + `env.SESSION_SECRET` to mint valid `hs` session cookies
-- The `Origin` header must match `APP_URL` (set in `wrangler.test.toml`) to pass CSRF middleware on state-mutating routes
+- The `Origin` header must match `APP_URL` to pass CSRF middleware on state-mutating routes — read `new URL(env.APP_URL).origin` at runtime; `.dev.vars` overrides `wrangler.test.toml` during test runs, so hardcoding the production URL will fail locally
 
 ---
 
