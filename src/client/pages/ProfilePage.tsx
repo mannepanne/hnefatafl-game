@@ -156,12 +156,89 @@ export default function ProfilePage({ onBack, onShowAdmin, onSignedOut, onDispla
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Left column: stats */}
-                <div className="space-y-6">
 
-                  {/* Section 2: Mastery bars — only shown when user has played games */}
+                  {/* Section 3: Win Rate donut — left col on wide; position 1 on narrow */}
+                  {profile && hasAnyGames(profile.stats) && (() => {
+                    const { wins, losses } = getBucketForFilters(profile.stats, statFilter, sideFilter);
+                    const total = wins + losses;
+                    const pct = total > 0 ? Math.round((wins / total) * 100) : 0;
+                    const circumference = 2 * Math.PI * 66;
+                    const dash = (pct / 100) * circumference;
+                    const filterOptions: { key: StatFilter; label: string }[] = [
+                      { key: 'total', label: 'All' },
+                      { key: 'thrall', label: 'Thrall' },
+                      { key: 'karl', label: 'Karl' },
+                      { key: 'jarl', label: 'Jarl' },
+                    ];
+                    const sideOptions: { key: SideFilter; label: string }[] = [
+                      { key: 'both', label: 'Both' },
+                      { key: 'attackers', label: '⚔️ Attacking' },
+                      { key: 'defenders', label: '🛡️ Defending' },
+                    ];
+                    return (
+                      <div className="bg-white/70 rounded-lg p-6 border border-[#c4b8a8] lg:col-start-1">
+                        <h3 className="text-[#8b7a68] text-[10px] tracking-[0.2em] uppercase mb-5">Win Rate</h3>
+                        <div className="flex gap-1 bg-[#ebe4d6]/60 rounded-full p-1 border border-[#c4b8a8]/40 mb-2">
+                          {filterOptions.map((opt) => (
+                            <button
+                              key={opt.key}
+                              onClick={() => setStatFilter(opt.key)}
+                              className={cn(
+                                'flex-1 text-[10px] tracking-[0.15em] uppercase px-2 py-1.5 rounded-full transition-colors',
+                                statFilter === opt.key
+                                  ? 'bg-[#8b4513] text-[#f5f0e8]'
+                                  : 'text-[#8b7a68] hover:text-[#3a2a1a]',
+                              )}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="flex gap-1 bg-[#ebe4d6]/60 rounded-full p-1 border border-[#c4b8a8]/40 mb-6">
+                          {sideOptions.map((opt) => (
+                            <button
+                              key={opt.key}
+                              onClick={() => setSideFilter(opt.key)}
+                              className={cn(
+                                'flex-1 text-[10px] tracking-[0.15em] uppercase px-2 py-1.5 rounded-full transition-colors',
+                                sideFilter === opt.key
+                                  ? 'bg-[#8b4513] text-[#f5f0e8]'
+                                  : 'text-[#8b7a68] hover:text-[#3a2a1a]',
+                              )}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="relative flex items-center justify-center">
+                          <svg width="170" height="170" viewBox="0 0 170 170">
+                            <circle cx="85" cy="85" r="66" fill="none" stroke="#ebe4d6" strokeWidth="18" />
+                            <circle
+                              cx="85" cy="85" r="66" fill="none"
+                              stroke="#8b4513" strokeWidth="18"
+                              strokeDasharray={`${dash} ${circumference}`}
+                              transform="rotate(-90 85 85)"
+                              strokeLinecap="round"
+                              className="transition-all duration-500"
+                            />
+                          </svg>
+                          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                            <div className="text-[#3a2a1a] text-4xl font-bold tabular-nums">
+                              {total > 0 ? `${pct}%` : '—'}
+                            </div>
+                            <div className="text-[#8b7a68] text-[9px] tracking-[0.2em] uppercase mt-1">Win Rate</div>
+                            <div className="text-[#8b7a68] text-xs mt-1" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
+                              {total > 0 ? `${wins} of ${total} games` : 'No games yet'}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* Section 2: Mastery bars — right col on wide; position 2 on narrow */}
                   {profile && hasAnyGames(profile.stats) && (
-                    <div className="bg-white/70 rounded-lg p-6 border border-[#c4b8a8]">
+                    <div className="bg-white/70 rounded-lg p-6 border border-[#c4b8a8] lg:col-start-2">
                       <h3 className="text-[#8b7a68] text-[10px] tracking-[0.2em] uppercase mb-4">Mastery</h3>
                       <div className="flex gap-4 mb-5 text-[10px] text-[#8b7a68] tracking-wide">
                         <div className="flex items-center gap-1.5">
@@ -225,87 +302,8 @@ export default function ProfilePage({ onBack, onShowAdmin, onSignedOut, onDispla
                     </div>
                   )}
 
-                  {/* Section 3: Win Rate donut — only shown when user has played games */}
-                  {profile && hasAnyGames(profile.stats) && (() => {
-                    const { wins, losses } = getBucketForFilters(profile.stats, statFilter, sideFilter);
-                    const total = wins + losses;
-                    const pct = total > 0 ? Math.round((wins / total) * 100) : 0;
-                    const circumference = 2 * Math.PI * 66;
-                    const dash = (pct / 100) * circumference;
-                    const filterOptions: { key: StatFilter; label: string }[] = [
-                      { key: 'total', label: 'All' },
-                      { key: 'thrall', label: 'Thrall' },
-                      { key: 'karl', label: 'Karl' },
-                      { key: 'jarl', label: 'Jarl' },
-                    ];
-                    const sideOptions: { key: SideFilter; label: string }[] = [
-                      { key: 'both', label: 'Both' },
-                      { key: 'attackers', label: '⚔️ Attacking' },
-                      { key: 'defenders', label: '🛡️ Defending' },
-                    ];
-                    return (
-                      <div className="bg-white/70 rounded-lg p-6 border border-[#c4b8a8]">
-                        <h3 className="text-[#8b7a68] text-[10px] tracking-[0.2em] uppercase mb-5">Win Rate</h3>
-                        <div className="flex gap-1 bg-[#ebe4d6]/60 rounded-full p-1 border border-[#c4b8a8]/40 mb-2">
-                          {filterOptions.map((opt) => (
-                            <button
-                              key={opt.key}
-                              onClick={() => setStatFilter(opt.key)}
-                              className={cn(
-                                'flex-1 text-[10px] tracking-[0.15em] uppercase px-2 py-1.5 rounded-full transition-colors',
-                                statFilter === opt.key
-                                  ? 'bg-[#8b4513] text-[#f5f0e8]'
-                                  : 'text-[#8b7a68] hover:text-[#3a2a1a]',
-                              )}
-                            >
-                              {opt.label}
-                            </button>
-                          ))}
-                        </div>
-                        <div className="flex gap-1 bg-[#ebe4d6]/60 rounded-full p-1 border border-[#c4b8a8]/40 mb-6">
-                          {sideOptions.map((opt) => (
-                            <button
-                              key={opt.key}
-                              onClick={() => setSideFilter(opt.key)}
-                              className={cn(
-                                'flex-1 text-[10px] tracking-[0.15em] uppercase px-2 py-1.5 rounded-full transition-colors',
-                                sideFilter === opt.key
-                                  ? 'bg-[#8b4513] text-[#f5f0e8]'
-                                  : 'text-[#8b7a68] hover:text-[#3a2a1a]',
-                              )}
-                            >
-                              {opt.label}
-                            </button>
-                          ))}
-                        </div>
-                        <div className="relative flex items-center justify-center">
-                          <svg width="170" height="170" viewBox="0 0 170 170">
-                            <circle cx="85" cy="85" r="66" fill="none" stroke="#ebe4d6" strokeWidth="18" />
-                            <circle
-                              cx="85" cy="85" r="66" fill="none"
-                              stroke="#8b4513" strokeWidth="18"
-                              strokeDasharray={`${dash} ${circumference}`}
-                              transform="rotate(-90 85 85)"
-                              strokeLinecap="round"
-                              className="transition-all duration-500"
-                            />
-                          </svg>
-                          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                            <div className="text-[#3a2a1a] text-4xl font-bold tabular-nums">
-                              {total > 0 ? `${pct}%` : '—'}
-                            </div>
-                            <div className="text-[#8b7a68] text-[9px] tracking-[0.2em] uppercase mt-1">Win Rate</div>
-                            <div className="text-[#8b7a68] text-xs mt-1" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
-                              {total > 0 ? `${wins} of ${total} games` : 'No games yet'}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })()}
-
-                  {/* Section 4: Recent Games */}
-                  <div className="bg-white/70 rounded-lg p-6 border border-[#c4b8a8]">
+                  {/* Section 4: Recent Games — left col on wide; position 3 on narrow */}
+                  <div className="bg-white/70 rounded-lg p-6 border border-[#c4b8a8] lg:col-start-1">
                     <h3 className="text-[#8b7a68] text-[10px] tracking-[0.2em] uppercase mb-5">Recent Games</h3>
                     {!recentGames || recentGames.length === 0 ? (
                       <div className="text-[#8b7a68] text-sm text-center py-6" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
@@ -348,14 +346,8 @@ export default function ProfilePage({ onBack, onShowAdmin, onSignedOut, onDispla
                     )}
                   </div>
 
-                </div>
-                {/* End left column */}
-
-                {/* Right column */}
-                <div className="space-y-6">
-
-                  {/* Section 5: Identity editor */}
-                  <div className="bg-white/70 rounded-lg p-6 border border-[#c4b8a8] space-y-4">
+                  {/* Section 5: Identity editor — right col on wide; position 4 on narrow */}
+                  <div className="bg-white/70 rounded-lg p-6 border border-[#c4b8a8] space-y-4 lg:col-start-2">
                     <div>
                       <label className="text-[#8b7a68] text-[10px] tracking-[0.2em] uppercase block mb-1.5">
                         Display Name
@@ -398,8 +390,6 @@ export default function ProfilePage({ onBack, onShowAdmin, onSignedOut, onDispla
                     </Button>
                   </div>
 
-                </div>
-                {/* End right column */}
               </div>
 
               {/* Section 6: Privacy notice */}
