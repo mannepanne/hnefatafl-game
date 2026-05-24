@@ -1,7 +1,7 @@
 // ABOUT: 3D Hnefatafl board rendered with React Three Fiber.
-// ABOUT: Ornate pieces only (v0.1); textured pieces are deferred to Phase 7.
+// ABOUT: Supports ornate (lathe) and textured (cross-plane billboard) piece styles.
 
-import { useRef, useMemo, useState, useEffect } from 'react';
+import { useRef, useMemo, useState, useEffect, Suspense } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -9,6 +9,8 @@ import type { GameState, Position, Piece, Side } from '@/shared/game/types';
 import type { UIState } from '@/client/hooks/useGame';
 import { BOARD_SIZE, isThrone, isCorner, samePos } from '@/shared/game/index';
 import OrnatePiece, { OrnatePieceBody } from '@/client/components/game/OrnatePiece';
+import TexturedPiece, { TexturedPieceBody, PieceErrorBoundary } from '@/client/components/game/TexturedPiece';
+import { usePieceStyle } from '@/client/hooks/usePieceStyle';
 
 interface Board3DProps {
   gameState: GameState;
@@ -274,12 +276,14 @@ function CapturedPieceEffect({ piece, startTime, onDone }: CapturedPieceEffectPr
   const groupRef = useRef<THREE.Group>(null);
   const flashRef = useRef<THREE.Mesh>(null);
   const done = useRef(false);
+  const { style } = usePieceStyle();
 
   const x = piece.position.col - 5;
   const z = piece.position.row - 5;
 
   const isDefender = piece.side === 'defenders';
   const isKing = piece.type === 'king';
+  const pieceType = isKing ? 'king' : 'warrior' as const;
 
   const toppleDir = useRef(Math.random() > 0.5 ? 1 : -1);
   const toppleAxis = useRef(Math.random() > 0.5 ? 'x' : 'z');
@@ -341,7 +345,15 @@ function CapturedPieceEffect({ piece, startTime, onDone }: CapturedPieceEffectPr
       </mesh>
 
       <group ref={groupRef}>
-        <OrnatePieceBody isKing={isKing} isDefender={isDefender} transparent />
+        {style === 'textured' ? (
+          <PieceErrorBoundary fallback={<OrnatePieceBody isKing={isKing} isDefender={isDefender} transparent />}>
+            <Suspense fallback={<OrnatePieceBody isKing={isKing} isDefender={isDefender} transparent />}>
+              <TexturedPieceBody pieceType={pieceType} isDefender={isDefender} isKing={isKing} />
+            </Suspense>
+          </PieceErrorBoundary>
+        ) : (
+          <OrnatePieceBody isKing={isKing} isDefender={isDefender} transparent />
+        )}
       </group>
     </group>
   );
@@ -392,6 +404,8 @@ function ResizeHandler() {
 // ─── Main Scene ──────────────────────────────────────────────
 
 function Scene({ gameState, uiState, onSquareClick, onPieceClick, playerSide }: Board3DProps) {
+  const { style } = usePieceStyle();
+
   const validMoveSet = useMemo(() => {
     const set = new Set<string>();
     for (const m of uiState.validMoves) {
@@ -473,7 +487,29 @@ function Scene({ gameState, uiState, onSquareClick, onPieceClick, playerSide }: 
       {gameState.pieces.map(piece => {
         const isSelected = uiState.selectedPiece?.id === piece.id;
         const isPlayerPiece = piece.side === playerSide && gameState.currentTurn === playerSide && !gameState.gameOver;
-        return (
+        const pieceType = piece.type === 'king' ? 'king' : 'warrior' as const;
+        const ornatePiece = (
+          <OrnatePiece
+            piece={piece}
+            isSelected={isSelected}
+            isPlayerPiece={isPlayerPiece}
+            onClick={() => onPieceClick(piece)}
+          />
+        );
+
+        return style === 'textured' ? (
+          <PieceErrorBoundary key={piece.id} fallback={ornatePiece}>
+            <Suspense fallback={ornatePiece}>
+              <TexturedPiece
+                piece={piece}
+                isSelected={isSelected}
+                isPlayerPiece={isPlayerPiece}
+                onClick={() => onPieceClick(piece)}
+                pieceType={pieceType}
+              />
+            </Suspense>
+          </PieceErrorBoundary>
+        ) : (
           <OrnatePiece
             key={piece.id}
             piece={piece}

@@ -7,6 +7,7 @@ import type { Side, Difficulty } from '@/shared/game/types';
 import type { CurrentUser } from '@/client/lib/api';
 import { Button } from '@/client/components/ui/button';
 import { fetchAnonymousGamesCount } from '@/client/lib/api';
+import { usePieceStyle } from '@/client/hooks/usePieceStyle';
 
 const difficulties: { key: Difficulty; name: string; description: string; icon: string }[] = [
   { key: 'thrall', name: 'Thrall', description: 'A forgiving opponent. Good for learning the game.', icon: '🛡️' },
@@ -28,6 +29,7 @@ export default function MenuPage({ currentUser, onStartGame, onShowRules, onShow
   const [selectedSide, setSelectedSide] = useState<Side>('defenders');
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>('karl');
   const [gamesCount, setGamesCount] = useState<number | null>(null);
+  const { style, setStyle } = usePieceStyle();
 
   useEffect(() => {
     fetchAnonymousGamesCount()
@@ -148,6 +150,31 @@ export default function MenuPage({ currentUser, onStartGame, onShowRules, onShow
                 {selectedDifficulty === d.key && (
                   <div className="w-2 h-2 rounded-full bg-[#b8860b]" />
                 )}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Piece style */}
+        <div className="mb-8">
+          <h3 className="text-[#8b7a68] text-[10px] tracking-[0.3em] uppercase mb-3 text-center">
+            Piece style
+          </h3>
+          <div className="grid grid-cols-2 gap-3">
+            {(['ornate', 'textured'] as const).map(s => (
+              <button
+                key={s}
+                onClick={() => setStyle(s)}
+                className={`p-3 rounded-lg border transition-all duration-300 text-center ${
+                  style === s
+                    ? 'border-[#b8860b]/50 bg-white shadow-lg shadow-[#b8860b]/10'
+                    : 'border-[#c4b8a8] bg-white/60 hover:border-[#b8860b]/30'
+                }`}
+              >
+                <div className="text-[#3a2a1a] text-sm tracking-wider font-semibold capitalize">{s}</div>
+                <div className="text-[#6b5d4f] text-xs mt-0.5">
+                  {s === 'ornate' ? 'Classic lathe carving' : 'Hand-illustrated'}
+                </div>
               </button>
             ))}
           </div>

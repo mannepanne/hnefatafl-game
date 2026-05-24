@@ -178,7 +178,7 @@ describe('ProfilePage', () => {
       fireEvent.click(screen.getByRole('button', { name: /save changes/i }));
 
       expect(mutate).toHaveBeenCalledOnce();
-      const [payload] = mutate.mock.calls[0];
+      const [payload] = mutate.mock.calls[0] ?? [];
       expect(payload).not.toHaveProperty('displayName');
       expect(payload).toHaveProperty('isPublic', true);
     });
@@ -192,7 +192,7 @@ describe('ProfilePage', () => {
       fireEvent.click(screen.getByRole('button', { name: /save changes/i }));
 
       expect(mutate).toHaveBeenCalledOnce();
-      const [payload] = mutate.mock.calls[0];
+      const [payload] = mutate.mock.calls[0] ?? [];
       expect(payload).toHaveProperty('displayName', 'custom_name');
     });
   });
