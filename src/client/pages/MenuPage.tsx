@@ -218,15 +218,15 @@ export default function MenuPage({ currentUser, onStartGame, onShowRules, onShow
                 Register / Sign In
               </button>
             )}
-          </div>
-          <div className="flex justify-center gap-6">
+            <span className="text-[#c4b8a8]">|</span>
             <button
               onClick={onShowRules}
               className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
             >
               How to Play
             </button>
-            <span className="text-[#c4b8a8]">|</span>
+          </div>
+          <div className="flex justify-center gap-6">
             <button
               onClick={onShowPrivacy}
               className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
