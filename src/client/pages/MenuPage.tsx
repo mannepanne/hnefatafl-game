@@ -166,7 +166,7 @@ export default function MenuPage({ currentUser, onStartGame, onShowRules, onShow
               <button
                 key={s}
                 onClick={() => setStyle(s)}
-                className={`p-3 rounded-lg border transition-all duration-300 text-center ${
+                className={`relative p-3 rounded-lg border transition-all duration-300 text-center ${
                   style === s
                     ? 'border-[#b8860b]/50 bg-white shadow-lg shadow-[#b8860b]/10'
                     : 'border-[#c4b8a8] bg-white/60 hover:border-[#b8860b]/30'
@@ -176,6 +176,9 @@ export default function MenuPage({ currentUser, onStartGame, onShowRules, onShow
                 <div className="text-[#6b5d4f] text-xs mt-0.5">
                   {s === 'ornate' ? 'Classic lathe carving' : 'Hand-illustrated'}
                 </div>
+                {style === s && (
+                  <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#b8860b]" />
+                )}
               </button>
             ))}
           </div>
@@ -212,7 +215,7 @@ export default function MenuPage({ currentUser, onStartGame, onShowRules, onShow
                 onClick={onSignIn}
                 className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
               >
-                Sign In
+                Register / Sign In
               </button>
             )}
           </div>
