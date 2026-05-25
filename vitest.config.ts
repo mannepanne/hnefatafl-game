@@ -53,7 +53,6 @@ export default defineConfig({
         "tailwind.config.js",
         "postcss.config.js",
         "src/client/main.tsx",
-        "src/client/components/game/**",
         "src/db/migrations/**",
         "worker-configuration.d.ts",
         "**/*.d.ts",
