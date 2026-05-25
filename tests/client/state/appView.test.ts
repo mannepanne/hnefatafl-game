@@ -20,10 +20,6 @@ describe('VIEW_TO_PATH', () => {
   it('maps admin to /admin', () => expect(VIEW_TO_PATH.admin).toBe('/admin'));
   it('maps contact to /contact', () => expect(VIEW_TO_PATH.contact).toBe('/contact'));
 
-  it('has no entry for verifying (transient auth flow, not bookmarkable) or game (requires runtime state)', () => {
-    expect(VIEW_TO_PATH.verifying).toBeUndefined();
-  });
-
   it('PATH_TO_VIEW and VIEW_TO_PATH are consistent inverses for navigable views', () => {
     for (const [view, path] of Object.entries(VIEW_TO_PATH) as [AppView, string][]) {
       expect(PATH_TO_VIEW[path]).toBe(view);

@@ -23,7 +23,7 @@ Everything runs on Cloudflare. There are no external services to wire up in Phas
 | Custom Domain | `hnefatafl.hultberg.org` | Phase 1 |
 | Email Sending (beta) | Magic-link emails | Phase 5 ✓ |
 | `SESSION_SECRET` | HMAC-signed session cookies | Phase 5 ✓ |
-| R2 bucket | Deferred — Phase 7 textures ship as bundled static assets via `[assets]` binding | Phase 8 (if needed) |
+| R2 bucket | Not used — Phase 7 textures are bundled via `[assets]` binding | — |
 | Resend (`hultberg.org`) | Email fallback | Phase 5 (deferred — see ADR) |
 | Turnstile | Bot protection for the contact form | Phase 8 ✓ |
 
