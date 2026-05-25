@@ -39,11 +39,11 @@ When asked to remember anything, add project memory in this CLAUDE.md (project r
 
 **Key integrations:** none external. Everything runs on Cloudflare. See ADR [2026-05-12-cloudflare-only-stack.md](./REFERENCE/decisions/2026-05-12-cloudflare-only-stack.md).
 
-**Current status:** Phase 8 (admin panel + contact form) complete. v1.0.0 pending tagging after playtesting.
+**Current status:** Phase 9 (post-game sign-up capture) complete. v1.0.0 pending tagging after playtesting.
 
 ## Implementation phases
 
-Eight phases mapped to three shippable milestones:
+Nine phases mapped to three shippable milestones:
 
 **v0.1 — Anonymous play**
 1. [01-foundation.md](./SPECIFICATIONS/ARCHIVE/01-foundation.md) — Worker + Vite + D1 + KV scaffolding, production domain live ✓
@@ -58,6 +58,7 @@ Eight phases mapped to three shippable milestones:
 6. [06-leaderboard-and-profile.md](./SPECIFICATIONS/ARCHIVE/06-leaderboard-and-profile.md) — Leaderboard + profile pages ✓
 7. [07-r2-textured-pieces.md](./SPECIFICATIONS/ARCHIVE/07-r2-textured-pieces.md) — Textured piece style, bundled assets via `[assets]` binding ✓
 8. [08-admin-and-contact.md](./SPECIFICATIONS/ARCHIVE/08-admin-and-contact.md) — Admin panel + contact form, v1.0 polish ✓
+9. [09-post-game-signup-capture.md](./SPECIFICATIONS/09-post-game-signup-capture.md) — Post-game sign-up CTA with pending game claim via localStorage round-trip ✓
 
 **All phases complete.** v1.0.0 ready to tag after playtesting (one full game on each difficulty).
 

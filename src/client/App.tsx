@@ -5,7 +5,8 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import type { Side, Difficulty } from '@/shared/game/types';
 import { type AppView, VIEW_TO_PATH, PATH_TO_VIEW, normalizePath } from '@/client/state/appView';
 import type { CurrentUser } from '@/client/lib/api';
-import { fetchCurrentUser } from '@/client/lib/api';
+import { fetchCurrentUser, recordGameResult } from '@/client/lib/api';
+import { getPendingGameResult, clearPendingGameResult } from '@/client/lib/pendingGame';
 import MenuPage from '@/client/pages/MenuPage';
 import GamePage from '@/client/pages/GamePage';
 import RulesPage from '@/client/pages/RulesPage';
@@ -120,16 +121,49 @@ export function App() {
   if (view === 'verifying') {
     return (
       <VerifyPage
-        onSuccess={(user) => {
+        onSuccess={async (user) => {
           window.history.replaceState(null, '', '/');
           setCurrentUser(user);
-          setView('menu');
+          const pending = getPendingGameResult();
+          clearPendingGameResult();
+          if (pending) {
+            setView('claiming');
+            try {
+              await recordGameResult({
+                playerSide: pending.playerSide,
+                winnerSide: pending.won
+                  ? pending.playerSide
+                  : pending.playerSide === 'attackers' ? 'defenders' : 'attackers',
+                difficulty: pending.difficulty,
+                durationSeconds: pending.durationSeconds,
+                moveCount: pending.moveCount,
+              });
+            } catch (err: unknown) {
+              console.error('Failed to claim pending game:', err);
+            }
+            navigate('profile');
+          } else {
+            navigate('menu');
+          }
         }}
         onFailure={() => {
           window.history.replaceState(null, '', '/sign-in?error=invalid');
           setView('signin');
         }}
       />
+    );
+  }
+
+  if (view === 'claiming') {
+    return (
+      <div
+        className="min-h-screen bg-[#f5f0e8] flex flex-col items-center justify-center px-4"
+        style={{ fontFamily: 'Cinzel, serif' }}
+      >
+        <p className="text-[#8b7a68] text-xs tracking-[0.2em] uppercase">
+          Saving your battle to the chronicle…
+        </p>
+      </div>
     );
   }
 

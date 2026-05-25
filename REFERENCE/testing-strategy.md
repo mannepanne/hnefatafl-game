@@ -106,7 +106,7 @@ No browser or Worker APIs. Use this pool for anything in `src/shared/`.
 
 **Coverage exclusions** (see `vitest.config.ts`):
 - Build/config files (`vite.config.ts`, `vitest.config.ts`, etc.)
-- 3D board component (`src/client/components/game/**`) — Three.js canvas, untestable in jsdom
+- Three.js canvas components (`Board3D.tsx`, `OrnatePiece.tsx`, `TexturedPiece.tsx`, `WandererLabel.tsx` in `src/client/components/game/`) — WebGL/canvas, untestable in jsdom. `GameOverDialog` and `GameStatus` in the same directory are plain React and are covered.
 - D1 migration files
 - Generated types (`worker-configuration.d.ts`, `**/*.d.ts`)
 
