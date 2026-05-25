@@ -234,19 +234,20 @@ export default function GamePage({ playerSide, difficulty, currentUser, onBackTo
           <WandererLabel />
 
           <div className="mt-auto pt-2 border-t border-[#c4b8a8]/60">
-            <p className="text-[#8b7a68] text-[10px] tracking-[0.3em] uppercase mb-2" style={{ fontFamily: 'Cinzel, serif' }}>
+            <h3 className="text-[#8b7a68] text-[10px] tracking-[0.3em] uppercase mb-2" style={{ fontFamily: 'Cinzel, serif' }}>
               Piece style
-            </p>
+            </h3>
             <div className="grid grid-cols-2 gap-2">
               {(['ornate', 'textured'] as const).map(s => (
                 <button
                   key={s}
                   onClick={() => setPieceStyle(s)}
-                  className={`relative py-1.5 px-2 rounded border text-xs tracking-wider transition-all duration-200 ${
+                  className={cn(
+                    'relative py-1.5 px-2 rounded border text-xs tracking-wider transition-all duration-200',
                     pieceStyle === s
                       ? 'border-[#b8860b]/50 bg-white text-[#3a2a1a] font-semibold shadow-sm'
-                      : 'border-[#c4b8a8] bg-transparent text-[#8b7a68] hover:border-[#b8860b]/30'
-                  }`}
+                      : 'border-[#c4b8a8] bg-transparent text-[#8b7a68] hover:border-[#b8860b]/30',
+                  )}
                   style={{ fontFamily: 'Cinzel, serif' }}
                 >
                   <span className="capitalize">{s}</span>

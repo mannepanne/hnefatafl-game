@@ -1,8 +1,8 @@
-// ABOUT: Tests for usePieceStyle hook — localStorage persistence, default value, type union.
+// ABOUT: Tests for usePieceStyle hook — localStorage persistence, default value, type union, shared context.
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
-import { usePieceStyle, PieceStyleProvider } from '../../../src/client/hooks/usePieceStyle';
+import { renderHook, render, screen, act } from '@testing-library/react';
+import { usePieceStyle, PieceStyleProvider, type PieceStyle } from '../../../src/client/hooks/usePieceStyle';
 
 const STORAGE_KEY = 'hnefatafl-piece-style';
 const wrapper = PieceStyleProvider;
@@ -69,5 +69,14 @@ describe('usePieceStyle', () => {
 
     const { result: b } = renderHook(() => usePieceStyle(), { wrapper });
     expect(b.current.style).toBe('textured');
+  });
+
+  it('two consumers under one provider share state', () => {
+    let setStyleRef: ((s: PieceStyle) => void) | null = null;
+    const Consumer1 = () => { const { setStyle } = usePieceStyle(); setStyleRef = setStyle; return null; };
+    const Consumer2 = () => { const { style } = usePieceStyle(); return <span data-testid="style">{style}</span>; };
+    render(<PieceStyleProvider><Consumer1 /><Consumer2 /></PieceStyleProvider>);
+    act(() => setStyleRef!('textured'));
+    expect(screen.getByTestId('style').textContent).toBe('textured');
   });
 });
