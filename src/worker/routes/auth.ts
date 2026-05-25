@@ -85,12 +85,15 @@ auth.get("/auth/verify", async (c) => {
   // Look up or create the user profile
   let userId: string;
   const existing = await c.env.DB.prepare(
-    "SELECT user_id FROM leaderboard_profiles WHERE email = ?",
+    "SELECT user_id, is_banned FROM leaderboard_profiles WHERE email = ?",
   )
     .bind(email)
-    .first<{ user_id: string }>();
+    .first<{ user_id: string; is_banned: number }>();
 
   if (existing) {
+    if (existing.is_banned === 1) {
+      return c.json({ error: "account_banned" }, 403);
+    }
     userId = existing.user_id;
   } else {
     userId = crypto.randomUUID();

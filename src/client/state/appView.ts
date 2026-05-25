@@ -16,7 +16,6 @@ export type AppView =
 // Views that are not yet implemented — renders a "coming soon" placeholder.
 const PLACEHOLDER_VIEWS: ReadonlySet<AppView> = new Set([
   'contact',
-  'admin',
 ]);
 
 export function isPlaceholderView(view: AppView): boolean {
@@ -24,7 +23,7 @@ export function isPlaceholderView(view: AppView): boolean {
 }
 
 // Canonical URL path for each navigable view. Views without an entry
-// (verifying, contact, admin) have no addressable URL of their own.
+// (verifying, contact) have no addressable URL of their own.
 export const VIEW_TO_PATH: Partial<Record<AppView, string>> = {
   menu: '/',
   rules: '/how-to-play',
@@ -33,6 +32,7 @@ export const VIEW_TO_PATH: Partial<Record<AppView, string>> = {
   signin: '/sign-in',
   profile: '/profile',
   game: '/game',
+  admin: '/admin',
 };
 
 // Reverse map: URL path → AppView. Unknown paths fall back to 'menu' in App.tsx.
@@ -45,6 +45,7 @@ export const PATH_TO_VIEW: Record<string, AppView> = {
   '/profile': 'profile',
   '/game': 'game',
   '/auth/verify': 'verifying',
+  '/admin': 'admin',
 };
 
 // Normalises a raw pathname before lookup: lowercases and strips trailing slash (except '/').

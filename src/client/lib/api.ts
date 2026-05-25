@@ -133,6 +133,77 @@ export async function patchMyProfile(
   return res.json() as Promise<ProfileData>;
 }
 
+export class ApiError extends Error {
+  constructor(public readonly status: number) {
+    super(`API error: ${status}`);
+  }
+}
+
+export interface AdminStats {
+  totalUsers: number;
+  totalGames: number;
+  recentSignups: number;
+}
+
+export interface AdminUser {
+  userId: string;
+  email: string;
+  displayName: string;
+  isPublic: boolean;
+  isAdmin: boolean;
+  isBanned: boolean;
+  createdAt: string;
+  gameCount: number;
+}
+
+export async function fetchAdminStats(): Promise<AdminStats> {
+  const res = await fetch('/api/admin/stats');
+  if (!res.ok) throw new ApiError(res.status);
+  return res.json() as Promise<AdminStats>;
+}
+
+export async function fetchAdminUsers(search?: string): Promise<AdminUser[]> {
+  const url = search ? `/api/admin/users?search=${encodeURIComponent(search)}` : '/api/admin/users';
+  const res = await fetch(url);
+  if (!res.ok) throw new ApiError(res.status);
+  const data = (await res.json()) as { users: AdminUser[] };
+  return data.users;
+}
+
+export async function exportAdminUser(userId: string): Promise<void> {
+  const res = await fetch(`/api/admin/users/${encodeURIComponent(userId)}/export`);
+  if (!res.ok) throw new ApiError(res.status);
+  const blob = await res.blob();
+  const disposition = res.headers.get('Content-Disposition') ?? '';
+  const match = disposition.match(/filename="([^"]+)"/);
+  const filename = match?.[1] ?? `user-${userId}.json`;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export async function patchAdminUser(
+  userId: string,
+  patch: { displayName?: string; isPublic?: boolean; isBanned?: boolean },
+): Promise<void> {
+  const res = await fetch(`/api/admin/users/${encodeURIComponent(userId)}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch),
+  });
+  if (!res.ok) throw new ApiError(res.status);
+}
+
+export async function deleteAdminUser(userId: string): Promise<void> {
+  const res = await fetch(`/api/admin/users/${encodeURIComponent(userId)}`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) throw new ApiError(res.status);
+}
+
 export async function requestMagicLink(email: string): Promise<{ ok: true } | { error: string }> {
   const res = await fetch('/api/auth/request-link', {
     method: 'POST',
