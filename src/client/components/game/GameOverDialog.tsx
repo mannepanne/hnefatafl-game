@@ -1,10 +1,11 @@
 // ABOUT: Modal dialog displayed when a game ends — shows result, stats, and actions.
-// ABOUT: Posts the anonymous games counter on first mount (StrictMode-safe via useRef guard).
+// ABOUT: Anonymous users see a sign-up CTA to save their result; counter only fires for anon games.
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Side, Difficulty, WinReason } from '@/shared/game/types';
 import { Button } from '@/client/components/ui/button';
-import { incrementAnonymousGamesCount } from '@/client/lib/api';
+import { incrementAnonymousGamesCount, requestMagicLink } from '@/client/lib/api';
+import { savePendingGameResult } from '@/client/lib/pendingGame';
 
 interface GameOverDialogProps {
   winner: Side;
@@ -54,6 +55,8 @@ export function describeReason(reason: WinReason): { headline: string; detail: s
   }
 }
 
+type CtaState = 'idle' | 'loading' | 'sent';
+
 export default function GameOverDialog({
   winner,
   winReason,
@@ -67,6 +70,9 @@ export default function GameOverDialog({
 }: GameOverDialogProps) {
   const playerWon = winner === playerSide;
   const recorded = useRef(false);
+  const [ctaEmail, setCtaEmail] = useState('');
+  const [ctaState, setCtaState] = useState<CtaState>('idle');
+  const [ctaError, setCtaError] = useState<string | null>(null);
 
   useEffect(() => {
     if (recorded.current) return;
@@ -74,6 +80,22 @@ export default function GameOverDialog({
     if (isAuthenticated) return;
     incrementAnonymousGamesCount();
   }, [isAuthenticated]);
+
+  const handleCtaSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCtaError(null);
+    setCtaState('loading');
+    savePendingGameResult({ won: playerWon, playerSide, difficulty, durationSeconds: duration, moveCount });
+    const result = await requestMagicLink(ctaEmail.trim().toLowerCase());
+    if ('error' in result) {
+      // Don't clear the pending game on error — it stays staged for a future attempt,
+      // unless it's a rate limit (user can't get a link now, but may try later).
+      setCtaError(result.error);
+      setCtaState('idle');
+      return;
+    }
+    setCtaState('sent');
+  };
 
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60);
@@ -128,6 +150,53 @@ export default function GameOverDialog({
             <div className="text-[#8b7a68] text-[10px] tracking-[0.15em] uppercase">Level</div>
           </div>
         </div>
+
+        {/* Sign-up CTA — anonymous users only */}
+        {!isAuthenticated && (
+          <div className="mb-5">
+            <div className="h-px w-full bg-gradient-to-r from-transparent via-[#c4b8a8] to-transparent mb-4" />
+            {ctaState === 'sent' ? (
+              <p className="text-center text-[#6b5d4f] text-xs leading-relaxed" style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '14px' }}>
+                Link sent to <strong>{ctaEmail}</strong> — check your inbox.
+              </p>
+            ) : (
+              <>
+                <p className="text-center text-[#8b6914] text-xs tracking-[0.12em] uppercase mb-1">
+                  Keep your results
+                </p>
+                <p className="text-center text-[#6b5d4f] text-xs mb-3" style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '13px' }}>
+                  Register to save your results and track your progress.
+                </p>
+                <form onSubmit={handleCtaSubmit} className="flex gap-2">
+                  <input
+                    type="email"
+                    value={ctaEmail}
+                    onChange={(e) => setCtaEmail(e.target.value)}
+                    placeholder="your@email.com"
+                    required
+                    disabled={ctaState === 'loading'}
+                    className="flex-1 min-w-0 px-3 py-2 bg-white border border-[#c8b89a] rounded text-[#3a2a1a] text-xs placeholder-[#b8a888] focus:outline-none focus:border-[#8b6914] disabled:opacity-60"
+                    style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '14px' }}
+                  />
+                  <button
+                    type="submit"
+                    disabled={ctaState === 'loading' || !ctaEmail.trim()}
+                    className="px-3 py-2 bg-[#8b6914] hover:bg-[#7a5c10] disabled:opacity-50 disabled:cursor-not-allowed text-[#f5f0e8] text-[10px] tracking-[0.15em] uppercase rounded whitespace-nowrap transition-colors"
+                  >
+                    {ctaState === 'loading' ? '…' : 'Save →'}
+                  </button>
+                </form>
+                {ctaError && (
+                  <p className="mt-2 text-xs text-red-700" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
+                    {ctaError === 'rate_limit_exceeded'
+                      ? 'Too many requests — please wait before trying again.'
+                      : 'Something went wrong. Please try again.'}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+        )}
 
         {/* Actions */}
         <div className="flex flex-col gap-3">
