@@ -139,14 +139,14 @@ auth.get("/auth/me", async (c) => {
   if (!user) return c.json({ error: "unauthenticated" }, 401);
 
   const row = await c.env.DB.prepare(
-    "SELECT display_name FROM leaderboard_profiles WHERE user_id = ?",
+    "SELECT display_name, email FROM leaderboard_profiles WHERE user_id = ?",
   )
     .bind(user.userId)
-    .first<{ display_name: string }>();
+    .first<{ display_name: string; email: string }>();
 
   if (!row) return c.json({ error: "unauthenticated" }, 401);
 
-  return c.json({ userId: user.userId, displayName: row.display_name });
+  return c.json({ userId: user.userId, displayName: row.display_name, email: row.email });
 });
 
 auth.post("/auth/sign-out", async (c) => {

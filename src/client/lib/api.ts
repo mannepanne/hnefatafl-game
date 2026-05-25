@@ -4,6 +4,7 @@
 export interface CurrentUser {
   userId: string;
   displayName: string;
+  email: string;
 }
 
 export interface GameRecord {
@@ -18,7 +19,7 @@ export async function fetchCurrentUser(): Promise<CurrentUser | null> {
   const res = await fetch('/api/auth/me');
   if (res.status === 401) return null;
   if (!res.ok) return null;
-  const data = (await res.json()) as { userId: string; displayName: string };
+  const data = (await res.json()) as { userId: string; displayName: string; email: string };
   return data;
 }
 
@@ -211,6 +212,25 @@ export async function requestMagicLink(email: string): Promise<{ ok: true } | { 
     body: JSON.stringify({ email }),
   });
   if (res.status === 429) return { error: 'rate_limit_exceeded' };
+  if (!res.ok) return { error: 'server_error' };
+  return { ok: true };
+}
+
+export async function sendContactMessage(payload: {
+  email: string;
+  message: string;
+  turnstileToken: string;
+}): Promise<{ ok: true } | { error: string }> {
+  const res = await fetch('/api/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (res.status === 429) return { error: 'rate_limit_exceeded' };
+  if (res.status === 400) {
+    const data = (await res.json()) as { error: string };
+    return { error: data.error };
+  }
   if (!res.ok) return { error: 'server_error' };
   return { ok: true };
 }

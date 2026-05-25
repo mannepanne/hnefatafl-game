@@ -25,6 +25,9 @@ name = "SEND_EMAIL"
 EMAIL_PROVIDER = "dev"
 APP_URL = "https://hnefatafl.hultberg.org"
 FROM_EMAIL = "noreply@hnefatafl.hultberg.org"
+CONTACT_RECIPIENT_EMAIL = "test-recipient@example.com"
+# Turnstile test secret key — always returns success; safe to commit (Cloudflare test key)
+TURNSTILE_SECRET_KEY = "1x0000000000000000000000000000000AA"
 SESSION_SECRET = "dev-only-session-secret-not-used-in-production-replace-me"
 
 [observability]

@@ -13,5 +13,5 @@ export function createEmailer(env: Env): Emailer {
   if ((env.EMAIL_PROVIDER as string) === "dev") {
     return new DevEmailer();
   }
-  return new CloudflareEmailer(env.SEND_EMAIL, env.FROM_EMAIL);
+  return new CloudflareEmailer(env.SEND_EMAIL, env.FROM_EMAIL, env.CONTACT_RECIPIENT_EMAIL);
 }

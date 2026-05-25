@@ -237,9 +237,10 @@ describe("GET /api/auth/me", () => {
       headers: { Cookie: `hs=${token}` },
     });
     expect(res.status).toBe(200);
-    const body = (await res.json()) as { userId: string; displayName: string };
+    const body = (await res.json()) as { userId: string; displayName: string; email: string };
     expect(body.userId).toBe(ME_USER_ID);
     expect(body.displayName).toBe("metest");
+    expect(body.email).toBe(ME_EMAIL);
   });
 });
 

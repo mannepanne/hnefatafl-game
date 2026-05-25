@@ -15,6 +15,7 @@ import VerifyPage from '@/client/pages/VerifyPage';
 import LeaderboardPage from '@/client/pages/LeaderboardPage';
 import ProfilePage from '@/client/pages/ProfilePage';
 import AdminPage from '@/client/pages/AdminPage';
+import ContactPage from '@/client/pages/ContactPage';
 import PlaceholderPage from '@/client/pages/PlaceholderPage';
 
 interface GameConfig {
@@ -158,6 +159,10 @@ export function App() {
     return <AdminPage onBack={() => navigate('menu')} currentUser={currentUser} />;
   }
 
+  if (view === 'contact') {
+    return <ContactPage onBack={() => navigate('menu')} currentUser={currentUser} />;
+  }
+
   if (isPlaceholderView(view)) {
     return <PlaceholderPage onBack={() => navigate('menu')} />;
   }
@@ -171,6 +176,7 @@ export function App() {
       onSignIn={() => navigate('signin')}
       onShowLeaderboard={() => navigate('leaderboard')}
       onShowProfile={() => navigate('profile')}
+      onShowContact={() => navigate('contact')}
     />
   );
 }

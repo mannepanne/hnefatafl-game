@@ -87,7 +87,7 @@ describe('LeaderboardPage', () => {
 
   it('renders "Manage visibility" hint when user is signed in', () => {
     mockUseLeaderboard.mockReturnValue({ data: sampleRows, isLoading: false } as ReturnType<typeof useLeaderboard>);
-    renderPage({ userId: 'u1', displayName: 'viking_abc123' });
+    renderPage({ userId: 'u1', displayName: 'viking_abc123', email: 'user@example.com' });
     expect(screen.getByText(/manage.*leaderboard visibility/i)).toBeInTheDocument();
   });
 

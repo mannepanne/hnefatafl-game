@@ -41,7 +41,7 @@ describe('AdminPage', () => {
   });
 
   it('shows loading state while fetching users (admin user)', () => {
-    renderPage({ userId: 'admin-1', displayName: 'admin_viking' });
+    renderPage({ userId: 'admin-1', displayName: 'admin_viking', email: 'admin@example.com' });
     expect(screen.getByText(/loading users/i)).toBeInTheDocument();
   });
 

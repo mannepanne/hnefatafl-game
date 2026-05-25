@@ -39,7 +39,7 @@ describe('VerifyPage', () => {
   it('calls onSuccess with user when verify and fetchCurrentUser both succeed', async () => {
     stubLocation('?token=validtoken');
     vi.mocked(fetch).mockResolvedValue(new Response());
-    const user = { userId: 'u1', displayName: 'viking_abc123' };
+    const user = { userId: 'u1', displayName: 'viking_abc123', email: 'u1@example.com' };
     mockFetchCurrentUser.mockResolvedValue(user);
 
     const onSuccess = vi.fn();
