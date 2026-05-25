@@ -2,6 +2,7 @@
 
 export interface Emailer {
   sendMagicLink(to: string, url: string): Promise<void>;
+  sendContactNotification(fromEmail: string, message: string): Promise<void>;
 }
 
 export function magicLinkEmailBody(url: string): string {
@@ -12,14 +13,24 @@ export function magicLinkEmailBody(url: string): string {
   );
 }
 
-export function buildRawEmail(from: string, to: string, subject: string, body: string): string {
-  return [
+export function contactEmailBody(fromEmail: string, message: string): string {
+  return `From: ${fromEmail}\r\n\r\n${message}`;
+}
+
+export function buildRawEmail(
+  from: string,
+  to: string,
+  subject: string,
+  body: string,
+  replyTo?: string,
+): string {
+  const headers = [
     `From: ${from}`,
     `To: ${to}`,
     `Subject: ${subject}`,
+    ...(replyTo ? [`Reply-To: ${replyTo}`] : []),
     `MIME-Version: 1.0`,
     `Content-Type: text/plain; charset=utf-8`,
-    ``,
-    body,
-  ].join("\r\n");
+  ];
+  return [...headers, ``, body].join("\r\n");
 }

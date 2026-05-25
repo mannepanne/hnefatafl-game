@@ -26,3 +26,22 @@ APP_URL=http://localhost:5173
 # In production, set via: bunx wrangler secret put SESSION_SECRET
 # Generate a strong value with: openssl rand -base64 48
 SESSION_SECRET=replace-me-with-a-long-random-string-for-local-dev
+
+# --- Phase 8: Turnstile bot protection ---
+
+# TURNSTILE_SECRET_KEY is the server-side secret from the Cloudflare Turnstile dashboard.
+# In production, set via: bunx wrangler secret put TURNSTILE_SECRET_KEY
+# For local dev, use the Turnstile test secret key (always passes):
+#   1x0000000000000000000000000000000AA
+# See: https://developers.cloudflare.com/turnstile/troubleshooting/testing/
+TURNSTILE_SECRET_KEY=replace-with-value-from-cloudflare-dashboard
+
+# VITE_TURNSTILE_SITE_KEY is the public site key from the Cloudflare Turnstile dashboard.
+# This is a Vite build-time variable (prefixed VITE_) — it's embedded in the client bundle.
+# For local dev, use the Turnstile test site key (always passes):
+#   1x00000000000000000000AA
+# In production, set this as a Cloudflare Workers build environment variable in the
+# Cloudflare dashboard (Workers & Pages > your worker > Settings > Build > Variables).
+# Do NOT add it to wrangler.toml [vars] — it is a client-side public key, but wrangler
+# [vars] are Worker runtime vars, not Vite build-time vars.
+VITE_TURNSTILE_SITE_KEY=replace-with-value-from-cloudflare-dashboard

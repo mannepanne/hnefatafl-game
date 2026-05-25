@@ -23,9 +23,10 @@ interface MenuPageProps {
   onSignIn: () => void;
   onShowLeaderboard: () => void;
   onShowProfile: () => void;
+  onShowContact: () => void;
 }
 
-export default function MenuPage({ currentUser, onStartGame, onShowRules, onShowPrivacy, onSignIn, onShowLeaderboard, onShowProfile }: MenuPageProps) {
+export default function MenuPage({ currentUser, onStartGame, onShowRules, onShowPrivacy, onSignIn, onShowLeaderboard, onShowProfile, onShowContact }: MenuPageProps) {
   const [selectedSide, setSelectedSide] = useState<Side>('defenders');
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>('karl');
   const [gamesCount, setGamesCount] = useState<number | null>(null);
@@ -228,6 +229,13 @@ export default function MenuPage({ currentUser, onStartGame, onShowRules, onShow
               className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
             >
               Privacy
+            </button>
+            <span className="text-[#c4b8a8]">|</span>
+            <button
+              onClick={onShowContact}
+              className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
+            >
+              Contact
             </button>
           </div>
         </div>

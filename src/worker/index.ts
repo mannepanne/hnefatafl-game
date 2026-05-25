@@ -9,17 +9,19 @@ import { games } from "./routes/games";
 import { profile } from "./routes/profile";
 import { admin } from "./routes/admin";
 import { leaderboard } from "./routes/leaderboard";
+import { contact } from "./routes/contact";
 import { csrfMiddleware } from "./middleware/csrf";
 import { sessionMiddleware } from "./middleware/session";
 import type { SessionUser } from "./middleware/session";
 
 type Variables = { user: SessionUser | null };
 
-// leaderboard has no middleware — must be mounted before the api subrouter
-// so Set-Cookie from sessionMiddleware is never added (Cloudflare won't cache
-// responses that carry Set-Cookie).
+// leaderboard and contact have no CSRF/session middleware — must be mounted
+// before the api subrouter. leaderboard: avoids Set-Cookie (Cloudflare caching).
+// contact: uses Turnstile for anti-abuse instead of CSRF.
 const app = new Hono<{ Bindings: Env }>();
 app.route("/api", leaderboard);
+app.route("/api", contact);
 
 const api = new Hono<{ Bindings: Env; Variables: Variables }>();
 api.use("*", sessionMiddleware());

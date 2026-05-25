@@ -1,5 +1,5 @@
-// ABOUT: Privacy policy page — v0.2 (accounts, email storage, session cookie, game results).
-// ABOUT: Updated from v0.1 to cover magic-link sign-in and authenticated game recording.
+// ABOUT: Privacy policy page — covers accounts, contact form, session cookie, and game results.
+// ABOUT: All data practices for anonymous and signed-in users.
 
 import { Button } from '@/client/components/ui/button';
 import { ScrollArea } from '@/client/components/ui/scroll-area';
@@ -29,7 +29,7 @@ export default function PrivacyPage({ onBack }: PrivacyPageProps) {
         <div className="max-w-2xl mx-auto px-6 py-8 space-y-8" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
           <section>
             <p className="text-[#8b7a68] text-sm tracking-wider uppercase mb-4" style={{ fontFamily: 'Cinzel, serif' }}>
-              Last Updated &middot; 21 May 2026
+              Last Updated &middot; 25 May 2026
             </p>
           </section>
 
@@ -84,6 +84,29 @@ export default function PrivacyPage({ onBack }: PrivacyPageProps) {
             <p className="text-[#5c4a38] leading-relaxed text-base">
               We also use Cloudflare Web Analytics for anonymous page-view statistics (referring page,
               approximate country, browser type &mdash; all in aggregate, no individual identification).
+            </p>
+          </section>
+
+          <div className="h-px bg-gradient-to-r from-transparent via-[#c4b8a8] to-transparent" />
+
+          {/* Contact form */}
+          <section>
+            <h2 className="text-[#8b4513] text-xl tracking-wider mb-3" style={{ fontFamily: 'Cinzel, serif' }}>
+              Contact Form
+            </h2>
+            <p className="text-[#5c4a38] leading-relaxed text-base mb-3">
+              When you use the contact form, your email address and message are delivered to the
+              maintainer via email. Your email address is set as a <em>Reply-To</em> header so the
+              maintainer can reply to you directly.
+            </p>
+            <p className="text-[#5c4a38] leading-relaxed text-base mb-3">
+              <strong>Your email address and message content are not stored in our database.</strong> They
+              exist only in the email that is sent. Once the email is delivered, no copy is retained by
+              this service.
+            </p>
+            <p className="text-[#5c4a38] leading-relaxed text-base">
+              The contact form uses Cloudflare Turnstile for bot protection. Your IP address is used
+              for rate limiting (maximum 3 submissions per hour) and is not stored beyond that window.
             </p>
           </section>
 
