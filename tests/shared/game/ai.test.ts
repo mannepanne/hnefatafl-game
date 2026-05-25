@@ -191,6 +191,24 @@ describe('getKarlMove', () => {
     const s = makeState([k, ...blockers], 'defenders');
     expect(getKarlMove(s, 'defenders', makeSeedRng(1))).toBeNull();
   });
+
+  it('blocks a king with a direct corner escape path', () => {
+    // King at {0,5} on the top edge: attacker at {0,3} already seals
+    // the left corner {0,0}, leaving {0,10} as the only reachable corner.
+    // Attacker at {5,8} is the only piece that can reach row 0 to block —
+    // it must slide up column 8 to {0,8}, cutting off the right escape.
+    // Regression: fast evaluator was previously blind to kingHasCornerPath
+    // so root beam selection ignored the threat and Karl never blocked.
+    const k = king(0, 5, 'king');
+    const fixed = attacker(0, 3, 'a1');   // seals left corner path already
+    const blocker = attacker(5, 8, 'a2'); // must slide to {0,8} to seal right
+    const idle = attacker(8, 1, 'a3');
+    const s = makeState([k, fixed, blocker, idle], 'attackers');
+    const move = getKarlMove(s, 'attackers', makeSeedRng(1));
+    expect(move).not.toBeNull();
+    expect(move?.from).toEqual({ row: 5, col: 8 });
+    expect(move?.to).toEqual({ row: 0, col: 8 });
+  });
 });
 
 // ---------------------------------------------------------------------------
