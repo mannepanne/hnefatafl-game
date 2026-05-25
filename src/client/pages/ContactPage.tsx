@@ -24,10 +24,11 @@ declare global {
 
 interface ContactPageProps {
   onBack: () => void;
+  onShowPrivacy?: () => void;
   currentUser: CurrentUser | null;
 }
 
-export default function ContactPage({ onBack, currentUser }: ContactPageProps) {
+export default function ContactPage({ onBack, onShowPrivacy, currentUser }: ContactPageProps) {
   const [email, setEmail] = useState(currentUser?.email ?? '');
   const [message, setMessage] = useState('');
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
@@ -103,9 +104,21 @@ export default function ContactPage({ onBack, currentUser }: ContactPageProps) {
       >
         <div className="max-w-sm w-full text-center">
           <h1 className="text-2xl font-bold tracking-[0.1em] text-[#3a2a1a] mb-4">Message sent</h1>
-          <p className="text-[#5a4a3a] text-sm leading-relaxed mb-8" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
+          <p className="text-[#5a4a3a] text-sm leading-relaxed mb-6" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
             Thank you for getting in touch. I'll get back to you as soon as I can.
           </p>
+          {onShowPrivacy && (
+            <p className="text-xs text-[#8b7a68] mb-8" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
+              Your message is handled in accordance with our{' '}
+              <button
+                onClick={onShowPrivacy}
+                className="underline hover:text-[#3a2a1a] transition-colors"
+              >
+                Privacy Policy
+              </button>
+              .
+            </p>
+          )}
           <button
             onClick={onBack}
             className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
@@ -142,17 +155,25 @@ export default function ContactPage({ onBack, currentUser }: ContactPageProps) {
             style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '16px' }}
           />
 
-          <textarea
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder="Your message…"
-            required
-            disabled={loading}
-            rows={5}
-            maxLength={5000}
-            className="w-full px-4 py-3 bg-white border border-[#c8b89a] rounded text-[#3a2a1a] text-sm placeholder-[#b8a888] focus:outline-none focus:border-[#8b6914] disabled:opacity-60 resize-none"
-            style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '16px' }}
-          />
+          <div className="relative">
+            <textarea
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="Your message…"
+              required
+              disabled={loading}
+              rows={5}
+              maxLength={5000}
+              className="w-full px-4 py-3 bg-white border border-[#c8b89a] rounded text-[#3a2a1a] text-sm placeholder-[#b8a888] focus:outline-none focus:border-[#8b6914] disabled:opacity-60 resize-none"
+              style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '16px' }}
+            />
+            <span
+              className="absolute bottom-2 right-3 text-xs text-[#b8a888] pointer-events-none"
+              style={{ fontFamily: 'Cormorant Garamond, serif' }}
+            >
+              {message.length} / 5000
+            </span>
+          </div>
 
           {siteKey ? (
             <div ref={containerRef} />
@@ -163,7 +184,12 @@ export default function ContactPage({ onBack, currentUser }: ContactPageProps) {
           )}
 
           {error && (
-            <p className="text-sm text-red-700" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
+            <p
+              role="alert"
+              aria-live="assertive"
+              className="text-sm text-red-700"
+              style={{ fontFamily: 'Cormorant Garamond, serif' }}
+            >
               {error === 'rate_limit_exceeded'
                 ? 'Too many messages. Please wait before trying again.'
                 : error === 'turnstile_failed'

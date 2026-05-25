@@ -160,7 +160,7 @@ export function App() {
   }
 
   if (view === 'contact') {
-    return <ContactPage onBack={() => navigate('menu')} currentUser={currentUser} />;
+    return <ContactPage onBack={() => navigate('menu')} onShowPrivacy={() => navigate('privacy')} currentUser={currentUser} />;
   }
 
   if (isPlaceholderView(view)) {

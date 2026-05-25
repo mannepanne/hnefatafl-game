@@ -221,16 +221,20 @@ export async function sendContactMessage(payload: {
   message: string;
   turnstileToken: string;
 }): Promise<{ ok: true } | { error: string }> {
-  const res = await fetch('/api/contact', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  if (res.status === 429) return { error: 'rate_limit_exceeded' };
-  if (res.status === 400) {
-    const data = (await res.json()) as { error: string };
-    return { error: data.error };
+  try {
+    const res = await fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (res.status === 429) return { error: 'rate_limit_exceeded' };
+    if (res.status === 400) {
+      const data = (await res.json()) as { error: string };
+      return { error: data.error };
+    }
+    if (!res.ok) return { error: 'server_error' };
+    return { ok: true };
+  } catch {
+    return { error: 'server_error' };
   }
-  if (!res.ok) return { error: 'server_error' };
-  return { ok: true };
 }

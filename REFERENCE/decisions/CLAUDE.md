@@ -131,6 +131,7 @@ grep -r "authentication" REFERENCE/decisions/
 
 **Format:** Listed chronologically (newest first)
 
+- [2026-05-25 — API routes may mount on bare app router only when explicitly justified](./2026-05-25-bare-app-mount-csrf-bypass.md) — `/api/contact` (Turnstile anti-abuse) and `/api/leaderboard` (avoid Set-Cookie for edge caching) bypass CSRF/session middleware; each exception is documented and justified in the ADR.
 - [2026-05-23 — Route SPA-handled paths separately from Worker API paths](./2026-05-23-cloudflare-spa-fallback-routing.md) — Cloudflare's `not_found_handling=single-page-application` intercepts browser navigation before the Worker; JS `fetch()` bypasses it. Any URL needing Worker processing must use `/api/` or a SPA path + JS fetch two-hop.
 - [2026-05-22 — Leaderboard side/difficulty filters deferred](./2026-05-22-leaderboard-filter-deferral.md) — Phase 6 ships without per-side/per-difficulty filter controls; single ranked list is sufficient for v1.0 and avoids premature UI complexity.
 - [2026-05-17 — Pin R3F to v8, Drei to v9, three.js to 0.176.0 for React 18 compatibility](./2026-05-17-r3f-r18-version-lock.md) — R3F v9 requires React 19; exact-pin the trio to the last tested set that works with React 18. Re-evaluate when migrating to React 19 in v0.2.

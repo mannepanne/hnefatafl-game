@@ -25,7 +25,7 @@ Everything runs on Cloudflare. There are no external services to wire up in Phas
 | `SESSION_SECRET` | HMAC-signed session cookies | Phase 5 ✓ |
 | R2 bucket | Deferred — Phase 7 textures ship as bundled static assets via `[assets]` binding | Phase 8 (if needed) |
 | Resend (`hultberg.org`) | Email fallback | Phase 5 (deferred — see ADR) |
-| Turnstile | Bot challenge on magic-link request | Phase 5 (deferred — see spec) |
+| Turnstile | Bot protection for the contact form | Phase 8 ✓ |
 
 **Cost:** Cloudflare Free plan only. Anything that would push us off the free tier needs an ADR.
 
@@ -172,8 +172,18 @@ From Phase 5 onward the following variables are relevant:
 | `EMAIL_PROVIDER` | `dev` | `dev` prints links to the console; `cloudflare` sends real emails |
 | `APP_URL` | `http://localhost:5173` | Base URL used to construct magic-link verify URLs |
 | `SESSION_SECRET` | any long random string | Signs HMAC-SHA256 session cookies — **must be secret in production** |
+| `TURNSTILE_SECRET_KEY` | Turnstile test secret key | Server-side Turnstile verification — **must be secret in production** |
+| `VITE_TURNSTILE_SITE_KEY` | Turnstile test site key | Public site key embedded in the client bundle at build time |
 
-**`SESSION_SECRET` in production** is set via `bunx wrangler secret put SESSION_SECRET` (see [Production secrets](#production-secrets) below), not in `.dev.vars` or `wrangler.toml`.
+**`SESSION_SECRET` and `TURNSTILE_SECRET_KEY` in production** are set via `bunx wrangler secret put` (see [Production secrets](#production-secrets) below), not in `.dev.vars` or `wrangler.toml`.
+
+**`VITE_TURNSTILE_SITE_KEY` is different:** it is a Vite build-time variable (prefixed `VITE_`), not a Worker runtime secret. Wrangler `[vars]` are Worker runtime variables; they are not injected into the Vite bundle. For production, set `VITE_TURNSTILE_SITE_KEY` as a build environment variable in the Cloudflare dashboard under **Workers & Pages → hnefatafl-game → Settings → Build → Variables**. For local dev it lives in `.dev.vars` and Vite picks it up automatically.
+
+Turnstile test keys (always pass, use for local dev and CI):
+- Site key: `1x00000000000000000000AA`
+- Secret key: `1x0000000000000000000000000000000AA`
+
+See the [Cloudflare Turnstile testing docs](https://developers.cloudflare.com/turnstile/troubleshooting/testing/) for the full set of test keys.
 
 ### Running the dev server
 
@@ -218,9 +228,11 @@ bunx wrangler secret put SESSION_SECRET   # generate with: openssl rand -base64 
 # Phase 5 — required if EMAIL_PROVIDER=resend (fallback only — see ADR)
 bunx wrangler secret put RESEND_API_KEY
 
-# Phase 5 — Turnstile bot protection (deferred — see spec)
+# Phase 8 — required (contact form bot protection)
 bunx wrangler secret put TURNSTILE_SECRET_KEY
 ```
+
+**Note:** `VITE_TURNSTILE_SITE_KEY` is a Vite build-time variable, not a Worker secret — set it in the Cloudflare dashboard under **Workers & Pages → hnefatafl-game → Settings → Build → Variables**, not via `wrangler secret put`. See the [Local development](#local-development) section for details.
 
 Generate a strong `SESSION_SECRET`:
 

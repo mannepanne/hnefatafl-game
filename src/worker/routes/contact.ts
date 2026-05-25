@@ -25,19 +25,26 @@ contact.post("/contact", async (c) => {
     return c.json({ error: "invalid_request" }, 400);
   }
 
-  // Verify Turnstile token
-  const formData = new FormData();
-  formData.append("secret", c.env.TURNSTILE_SECRET_KEY);
-  formData.append("response", body.turnstileToken);
+  // Verify Turnstile token — fail closed: any error (outage, bad response) rejects the request.
   const ip = c.req.header("CF-Connecting-IP");
-  if (ip) formData.append("remoteip", ip);
+  try {
+    const formData = new FormData();
+    formData.append("secret", c.env.TURNSTILE_SECRET_KEY);
+    formData.append("response", body.turnstileToken);
+    if (ip) formData.append("remoteip", ip);
 
-  const turnstileRes = await fetch(
-    "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-    { method: "POST", body: formData },
-  );
-  const turnstileJson = (await turnstileRes.json()) as { success: boolean };
-  if (!turnstileJson.success) {
+    const turnstileRes = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      { method: "POST", body: formData },
+    );
+    if (!turnstileRes.ok) {
+      return c.json({ error: "turnstile_failed" }, 400);
+    }
+    const turnstileJson = (await turnstileRes.json()) as { success: boolean; "error-codes"?: string[] };
+    if (!turnstileJson.success) {
+      return c.json({ error: "turnstile_failed" }, 400);
+    }
+  } catch {
     return c.json({ error: "turnstile_failed" }, 400);
   }
 
