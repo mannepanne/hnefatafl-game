@@ -13,6 +13,7 @@ interface GameOverDialogProps {
   difficulty: Difficulty;
   duration: number;
   moveCount: number;
+  isAuthenticated: boolean;
   onPlayAgain: () => void;
   onBackToMenu: () => void;
 }
@@ -60,6 +61,7 @@ export default function GameOverDialog({
   difficulty,
   duration,
   moveCount,
+  isAuthenticated,
   onPlayAgain,
   onBackToMenu,
 }: GameOverDialogProps) {
@@ -69,8 +71,9 @@ export default function GameOverDialog({
   useEffect(() => {
     if (recorded.current) return;
     recorded.current = true;
+    if (isAuthenticated) return;
     incrementAnonymousGamesCount();
-  }, []);
+  }, [isAuthenticated]);
 
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60);
