@@ -64,7 +64,7 @@ export default function SignInPage({ onBack }: SignInPageProps) {
     >
       <div className="max-w-sm w-full">
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold tracking-[0.1em] text-[#3a2a1a] mb-2">Sign in</h1>
+          <h1 className="text-2xl font-bold tracking-[0.1em] text-[#3a2a1a] mb-2">Register / Sign in</h1>
           <p className="text-[#8b7a68] text-xs tracking-[0.15em] uppercase">
             Enter your email to receive a sign-in link
           </p>
