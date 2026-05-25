@@ -126,6 +126,8 @@ function TexturePlane({
     });
   }, [frontTex, backTex, tint, tintStrength, flipH]);
 
+  // Dispose the material wrapper on unmount; textures are intentionally left
+  // undisposed — useLoader caches them globally and other pieces share them.
   useEffect(() => () => { material.dispose(); }, [material]);
 
   return (
