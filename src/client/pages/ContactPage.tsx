@@ -12,6 +12,7 @@ declare global {
         container: HTMLElement,
         options: {
           sitekey: string;
+          size?: 'normal' | 'compact' | 'flexible';
           callback: (token: string) => void;
           'expired-callback'?: () => void;
           'error-callback'?: () => void;
@@ -47,6 +48,7 @@ export default function ContactPage({ onBack, onShowPrivacy, currentUser }: Cont
       if (!containerRef.current || !window.turnstile) return;
       widgetId.current = window.turnstile.render(containerRef.current, {
         sitekey: siteKey,
+        size: 'flexible',
         callback: (token) => setTurnstileToken(token),
         'expired-callback': () => setTurnstileToken(null),
         'error-callback': () => setTurnstileToken(null),
@@ -196,7 +198,7 @@ export default function ContactPage({ onBack, onShowPrivacy, currentUser }: Cont
           </div>
 
           {siteKey ? (
-            <div ref={containerRef} />
+            <div ref={containerRef} className="w-full" />
           ) : (
             <p className="text-xs text-[#8b7a68]" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
               Bot protection is not configured — contact form is currently unavailable.
