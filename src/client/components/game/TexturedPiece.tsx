@@ -1,7 +1,7 @@
 // ABOUT: Cross-plane billboard piece rendered with a GLSL alpha-mask shader.
 // ABOUT: Exports TexturedPieceBody for reuse in the capture animation, and PieceErrorBoundary for error recovery.
 
-import React, { useRef, useMemo, useState } from 'react';
+import React, { useRef, useMemo, useState, useEffect } from 'react';
 import { useFrame, useLoader } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { Piece } from '@/shared/game/types';
@@ -125,6 +125,8 @@ function TexturePlane({
       depthWrite: true,
     });
   }, [frontTex, backTex, tint, tintStrength, flipH]);
+
+  useEffect(() => () => { material.dispose(); }, [material]);
 
   return (
     <mesh rotation={rotation}>
