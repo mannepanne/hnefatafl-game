@@ -7,6 +7,7 @@ import type { Side, Difficulty } from '@/shared/game/types';
 import type { CurrentUser } from '@/client/lib/api';
 import { recordGameResult } from '@/client/lib/api';
 import { useGame } from '@/client/hooks/useGame';
+import { usePieceStyle } from '@/client/hooks/usePieceStyle';
 import { cn } from '@/client/lib/utils';
 import Board3D from '@/client/components/game/Board3D';
 import GameStatus from '@/client/components/game/GameStatus';
@@ -32,6 +33,7 @@ export default function GamePage({ playerSide, difficulty, currentUser, onBackTo
     gameDuration,
   } = useGame({ playerSide, difficulty });
 
+  const { style: pieceStyle, setStyle: setPieceStyle } = usePieceStyle();
   const [elapsedTime, setElapsedTime] = useState(0);
   const [focusMode, setFocusMode] = useState(false);
   const resultRecorded = useRef(false);
@@ -230,6 +232,32 @@ export default function GamePage({ playerSide, difficulty, currentUser, onBackTo
             isAIThinking={isAIThinking}
           />
           <WandererLabel />
+
+          <div className="mt-auto pt-2 border-t border-[#c4b8a8]/60">
+            <h3 className="text-[#8b7a68] text-[10px] tracking-[0.3em] uppercase mb-2" style={{ fontFamily: 'Cinzel, serif' }}>
+              Piece style
+            </h3>
+            <div className="grid grid-cols-2 gap-2">
+              {(['ornate', 'textured'] as const).map(s => (
+                <button
+                  key={s}
+                  onClick={() => setPieceStyle(s)}
+                  className={cn(
+                    'relative py-1.5 px-2 rounded border text-xs tracking-wider transition-all duration-200',
+                    pieceStyle === s
+                      ? 'border-[#b8860b]/50 bg-white text-[#3a2a1a] font-semibold shadow-sm'
+                      : 'border-[#c4b8a8] bg-transparent text-[#8b7a68] hover:border-[#b8860b]/30',
+                  )}
+                  style={{ fontFamily: 'Cinzel, serif' }}
+                >
+                  <span className="capitalize">{s}</span>
+                  {pieceStyle === s && (
+                    <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-[#b8860b]" />
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
