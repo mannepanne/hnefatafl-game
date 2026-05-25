@@ -67,6 +67,37 @@ export default function MenuPage({ currentUser, onStartGame, onShowRules, onShow
               {gamesCount.toLocaleString()} {gamesCount === 1 ? 'battle' : 'battles'} fought on this board
             </p>
           )}
+          <div className="flex justify-center gap-6 mt-3">
+            <button
+              onClick={onShowLeaderboard}
+              className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
+            >
+              Leaderboard
+            </button>
+            <span className="text-[#c4b8a8]">|</span>
+            {currentUser ? (
+              <button
+                onClick={onShowProfile}
+                className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
+              >
+                Profile
+              </button>
+            ) : (
+              <button
+                onClick={onSignIn}
+                className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
+              >
+                Register / Sign In
+              </button>
+            )}
+            <span className="text-[#c4b8a8]">|</span>
+            <button
+              onClick={onShowRules}
+              className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
+            >
+              How to Play
+            </button>
+          </div>
         </div>
 
         {/* Side selection */}
@@ -193,54 +224,21 @@ export default function MenuPage({ currentUser, onStartGame, onShowRules, onShow
           Begin Battle
         </Button>
 
-        {/* Secondary links — two rows */}
-        <div className="flex flex-col items-center gap-2 mt-6">
-          <div className="flex justify-center gap-6">
-            <button
-              onClick={onShowLeaderboard}
-              className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
-            >
-              Leaderboard
-            </button>
-            <span className="text-[#c4b8a8]">|</span>
-            {currentUser ? (
-              <button
-                onClick={onShowProfile}
-                className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
-              >
-                Profile
-              </button>
-            ) : (
-              <button
-                onClick={onSignIn}
-                className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
-              >
-                Register / Sign In
-              </button>
-            )}
-            <span className="text-[#c4b8a8]">|</span>
-            <button
-              onClick={onShowRules}
-              className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
-            >
-              How to Play
-            </button>
-          </div>
-          <div className="flex justify-center gap-6">
-            <button
-              onClick={onShowPrivacy}
-              className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
-            >
-              Privacy
-            </button>
-            <span className="text-[#c4b8a8]">|</span>
-            <button
-              onClick={onShowContact}
-              className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
-            >
-              Contact
-            </button>
-          </div>
+        {/* Footer links */}
+        <div className="flex justify-center gap-6 mt-6">
+          <button
+            onClick={onShowPrivacy}
+            className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
+          >
+            Privacy
+          </button>
+          <span className="text-[#c4b8a8]">|</span>
+          <button
+            onClick={onShowContact}
+            className="text-[#8b7a68] hover:text-[#3a2a1a] text-xs tracking-[0.2em] uppercase transition-colors"
+          >
+            Contact
+          </button>
         </div>
       </div>
     </div>
