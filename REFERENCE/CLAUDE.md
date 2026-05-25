@@ -34,6 +34,11 @@ What's caught at block / ask tier, what's deliberately not caught, how the inlin
 
 What the hook approves and why, where it sits in the call path alongside `safety-harness.sh`, what's deliberately out of scope (symlinks, exotic filenames), how to extend, and the rollback path if the upstream defect is fixed. Decision rationale at [`decisions/2026-04-26-scratch-write-pretooluse-hook.md`](./decisions/2026-04-26-scratch-write-pretooluse-hook.md).
 
+### [admin-and-contact.md](./admin-and-contact.md)
+**When to read:** Understanding the admin authorisation model, user management API, ban enforcement, or the contact form's Turnstile and rate-limit flow.
+
+Admin `requireAdmin` middleware, all five `/api/admin/*` endpoints, self-protection rules, ban enforcement at verify time, contact form parse → Turnstile fail-closed → rate-limit → email flow, client-side Turnstile lazy-loading, and the `Emailer` interface.
+
 ### [game-engine.md](./game-engine.md)
 **When to read:** Understanding engine internals, investigating a capture or win-condition bug, extending AI difficulty, or archiving the Phase 2 spec.
 
