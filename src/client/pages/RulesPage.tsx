@@ -35,7 +35,7 @@ export default function RulesPage({ onBack }: RulesPageProps) {
             <p className="text-[#5c4a38] leading-relaxed text-base">
               Hnefatafl (pronounced "NEF-ah-tah-fel") is an ancient Norse strategy game dating back
               over a thousand years. Unlike chess, the two sides are unequal in both number and objective
-              &mdash; an asymmetric battle of wits that I find endlessly compelling, and the reason I
+              &mdash; an asymmetric battle of wits I wanted to experience first hand, and the reason I
               built this. The game was so beloved by the Vikings that mastery of it was listed among the
               great accomplishments of Norse jarls.
             </p>
