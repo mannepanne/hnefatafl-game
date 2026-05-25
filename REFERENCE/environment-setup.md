@@ -23,7 +23,7 @@ Everything runs on Cloudflare. There are no external services to wire up in Phas
 | Custom Domain | `hnefatafl.hultberg.org` | Phase 1 |
 | Email Sending (beta) | Magic-link emails | Phase 5 ✓ |
 | `SESSION_SECRET` | HMAC-signed session cookies | Phase 5 ✓ |
-| R2 bucket | Deferred — Phase 7 textures ship as bundled static assets via `[assets]` binding | Phase 8 (if needed) |
+| R2 bucket | Not used — Phase 7 textures are bundled via `[assets]` binding | — |
 | Resend (`hultberg.org`) | Email fallback | Phase 5 (deferred — see ADR) |
 | Turnstile | Bot protection for the contact form | Phase 8 ✓ |
 
@@ -247,6 +247,22 @@ bunx wrangler secret list
 ```
 
 **Never put secrets in `wrangler.toml`** — that file is committed to git. Secrets only live in `.dev.vars` (local, gitignored) or `bunx wrangler secret put` (production).
+
+---
+
+## Admin bootstrap
+
+The admin flag is set by direct SQL — there is no UI or API to promote a user to admin. Run this once after first creating an account:
+
+```bash
+# First confirm the account exists and check current state
+bunx wrangler d1 execute hnefatafl-db --remote --command "SELECT user_id, email, is_admin FROM leaderboard_profiles WHERE email = 'magnus.hultberg@gmail.com'"
+
+# Grant admin access
+bunx wrangler d1 execute hnefatafl-db --remote --command "UPDATE leaderboard_profiles SET is_admin = 1 WHERE email = 'magnus.hultberg@gmail.com'"
+```
+
+Only one admin is expected. The `is_admin` flag cannot be set or changed via any API endpoint.
 
 ---
 

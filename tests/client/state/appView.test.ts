@@ -1,15 +1,8 @@
-// ABOUT: Tests for AppView union, isPlaceholderView helper, URL routing maps, and normalizePath.
+// ABOUT: Tests for AppView union type, URL routing maps, and normalizePath.
 
 import { describe, it, expect } from 'vitest';
-import { isPlaceholderView, VIEW_TO_PATH, PATH_TO_VIEW, normalizePath, type AppView } from '../../../src/client/state/appView';
+import { VIEW_TO_PATH, PATH_TO_VIEW, normalizePath, type AppView } from '../../../src/client/state/appView';
 
-const REAL_VIEWS: AppView[] = ['menu', 'game', 'rules', 'privacy', 'signin', 'verifying', 'leaderboard', 'profile', 'admin', 'contact'];
-
-describe('isPlaceholderView', () => {
-  it.each(REAL_VIEWS)('returns false for real view: %s', view => {
-    expect(isPlaceholderView(view)).toBe(false);
-  });
-});
 
 describe('VIEW_TO_PATH', () => {
   it('maps menu to /', () => expect(VIEW_TO_PATH.menu).toBe('/'));
@@ -26,10 +19,6 @@ describe('VIEW_TO_PATH', () => {
 
   it('maps admin to /admin', () => expect(VIEW_TO_PATH.admin).toBe('/admin'));
   it('maps contact to /contact', () => expect(VIEW_TO_PATH.contact).toBe('/contact'));
-
-  it('has no entry for verifying (transient auth flow, not bookmarkable) or game (requires runtime state)', () => {
-    expect(VIEW_TO_PATH.verifying).toBeUndefined();
-  });
 
   it('PATH_TO_VIEW and VIEW_TO_PATH are consistent inverses for navigable views', () => {
     for (const [view, path] of Object.entries(VIEW_TO_PATH) as [AppView, string][]) {

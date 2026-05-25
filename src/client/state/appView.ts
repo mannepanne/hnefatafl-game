@@ -13,13 +13,6 @@ export type AppView =
   | 'profile'
   | 'admin';
 
-// Views that are not yet implemented — renders a "coming soon" placeholder.
-const PLACEHOLDER_VIEWS: ReadonlySet<AppView> = new Set<AppView>([]);
-
-export function isPlaceholderView(view: AppView): boolean {
-  return PLACEHOLDER_VIEWS.has(view);
-}
-
 // Canonical URL path for each navigable view. Views without an entry
 // (verifying) have no addressable URL of their own.
 export const VIEW_TO_PATH: Partial<Record<AppView, string>> = {
