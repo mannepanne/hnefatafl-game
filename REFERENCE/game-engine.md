@@ -116,8 +116,8 @@ The draw cap fires last. A decisive win on exactly move 500 is recorded correctl
 | Difficulty | Function | Search |
 |---|---|---|
 | Thrall | `getThrallMove` | Scored random selection — captures weighted +200, winning moves +10000, shuffled top-5 |
-| Karl | `getKarlMove` | `searchFromRoot` with widths `[15, 6]`, jitter 15 |
-| Jarl | `getJarlMove` | `searchFromRoot` with widths `[12, 6, 4]`, jitter 2 |
+| Karl | `getKarlMove` | `searchFromRoot` with widths `[15, 6]`, jitter 6 |
+| Jarl | `getJarlMove` | `searchFromRoot` with widths `[12, 6, 4, 3]`, jitter 0 (fully deterministic) |
 
 ### Minimax with beam search (`minimax`)
 
@@ -127,7 +127,7 @@ The draw cap fires last. A decisive win on exactly move 500 is recorded correctl
 2. **Deeper plies:** recurse with `minimax`, which at each ply takes top `widths[ply]` moves by `evaluateBoardFast` score.
 3. **Leaf:** evaluate with the full `evaluateBoard`.
 
-Jitter (random noise on root-ply scores) prevents deterministic play from always choosing the same move in equivalent positions.
+Jitter (random noise on root-ply scores) varies play between equivalent positions. Karl uses jitter 6; Jarl uses jitter 0 and always plays its objectively strongest move.
 
 No alpha-beta pruning is implemented — see [TD-004 (#28)](https://github.com/mannepanne/hnefatafl-game/issues/28).
 
@@ -136,7 +136,7 @@ No alpha-beta pruning is implemented — see [TD-004 (#28)](https://github.com/m
 Eight factors, positive = good for `forSide`:
 
 1. Piece count ratio `(attackers − defenders × 2) × 100`
-2. King distance to nearest corner `× 50` (high = attacker advantage)
+2. King distance to nearest corner `× 90` (high = attacker advantage)
 3. King has a direct corner path `−2000` (big defender advantage)
 4. King on any edge `−300`
 5. Adjacent enemies around king `× 150` (attacker advantage)
@@ -144,7 +144,7 @@ Eight factors, positive = good for `forSide`:
 7. Adjacent enemies around each non-king piece `× 20/30` (pressure)
 8. Attacker centrality — distance from centre `× 5` (lower = better for attacker)
 
-`evaluateBoardFast` omits factors 3, 6, 7, 8 for speed; used for pre-filtering at non-leaf plies.
+`evaluateBoardFast` omits factors 6, 7, 8 for speed; factor 3 (`kingHasCornerPath`) is included at a lighter weight (−1500 vs −2000) so beam selection is escape-aware. Used for pre-filtering at non-leaf plies.
 
 ---
 
@@ -153,4 +153,4 @@ Eight factors, positive = good for `forSide`:
 Measured from `tests/shared/game/perf.test.ts` (opt-in via `RUN_PERF=1`):
 
 - Karl: median < 100 ms over 20 runs from initial state
-- Jarl: median < 250 ms over 20 runs from initial state
+- Jarl: median < 500 ms over 20 runs from initial state (4-ply search; in-game think delay is 800 ms)
