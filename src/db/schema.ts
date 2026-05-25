@@ -11,7 +11,8 @@ export const leaderboardProfiles = sqliteTable(
     email: text("email").notNull().unique(),
     displayName: text("display_name").notNull(),
     isPublic: integer("is_public").notNull().default(0),
-    isAdmin: integer("is_admin").notNull().default(0), // Phase 8 admin panel only — no current Worker consumer
+    isAdmin: integer("is_admin").notNull().default(0),
+    isBanned: integer("is_banned").notNull().default(0),
     createdAt: text("created_at")
       .notNull()
       .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
@@ -32,6 +33,10 @@ export const leaderboardProfiles = sqliteTable(
     check(
       "leaderboard_profiles_is_admin_check",
       sql`${table.isAdmin} IN (0, 1)`,
+    ),
+    check(
+      "leaderboard_profiles_is_banned_check",
+      sql`${table.isBanned} IN (0, 1)`,
     ),
   ],
 );
