@@ -34,9 +34,10 @@ export default function RulesPage({ onBack }: RulesPageProps) {
             </h2>
             <p className="text-[#5c4a38] leading-relaxed text-base">
               Hnefatafl (pronounced "NEF-ah-tah-fel") is an ancient Norse strategy game dating back
-              over a thousand years. Unlike chess, the two sides are unequal in both number and objective,
-              creating an asymmetric battle of wits. The game was so beloved by the Vikings that mastery
-              of it was listed among the great accomplishments of Norse jarls.
+              over a thousand years. Unlike chess, the two sides are unequal in both number and objective
+              &mdash; an asymmetric battle of wits I wanted to experience first hand, and the reason I
+              built this. The game was so beloved by the Vikings that mastery of it was listed among the
+              great accomplishments of Norse jarls.
             </p>
           </section>
 
@@ -176,12 +177,12 @@ export default function RulesPage({ onBack }: RulesPageProps) {
               Historical Note
             </h2>
             <p className="text-[#5c4a38] leading-relaxed text-base mb-3">
-              This implementation draws from the Copenhagen rules, the most widely used modern reconstruction
+              I've followed the Copenhagen rules &mdash; the most widely used modern reconstruction
               of the ancient game. The 11&times;11 board size is based on archaeological evidence from Viking-age
               Scandinavia.
             </p>
             <p className="text-[#5c4a38] leading-relaxed text-base mb-3">
-              Our best historical source comes from Carl Linnaeus, the great Swedish botanist, who documented
+              Perhaps the richest historical source we have is Carl Linnaeus, the great Swedish botanist, who documented
               a variant called "Tablut" during his 1732 expedition to Lapland. The S&aacute;mi people played it on
               embroidered reindeer hide, calling the defenders "Swedes" and the attackers "Muscovites" &mdash;
               a nod to Sweden's rivalry with the Grand Duchy of Moscow.
