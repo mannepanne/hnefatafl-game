@@ -61,8 +61,8 @@ export default function PrivacyPage({ onBack, onShowContact }: PrivacyPageProps)
             </p>
             <p className="text-[#5c4a38] leading-relaxed text-base">
               Sign-in is via a one-time magic link sent to your email address. I store your email
-              address, a display name derived from it, and the results of any games you play while
-              signed in. No passwords are stored.
+              address, a randomly generated display name (in the form <em>viking_XXXXX</em>), and
+              the results of any games you play while signed in. No passwords are stored.
             </p>
           </section>
 
