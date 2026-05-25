@@ -14,6 +14,7 @@ import SignInPage from '@/client/pages/SignInPage';
 import VerifyPage from '@/client/pages/VerifyPage';
 import LeaderboardPage from '@/client/pages/LeaderboardPage';
 import ProfilePage from '@/client/pages/ProfilePage';
+import AdminPage from '@/client/pages/AdminPage';
 import PlaceholderPage from '@/client/pages/PlaceholderPage';
 
 interface GameConfig {
@@ -151,6 +152,10 @@ export function App() {
         onDisplayNameChanged={(name) => setCurrentUser(u => u ? { ...u, displayName: name } : null)}
       />
     );
+  }
+
+  if (view === 'admin') {
+    return <AdminPage onBack={() => navigate('menu')} currentUser={currentUser} />;
   }
 
   if (isPlaceholderView(view)) {

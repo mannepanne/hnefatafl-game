@@ -3,7 +3,7 @@
 
 import { SELF, env, applyD1Migrations } from "cloudflare:test";
 import { describe, it, expect, beforeAll, beforeEach } from "vitest";
-import { phase5Migrations } from "../helpers/migrations";
+import { phase5Migrations, phase8Migrations } from "../helpers/migrations";
 import { createSession } from "@/worker/auth/session";
 
 // Tests hit the worker at https://example.com (cloudflare:test default).
@@ -105,7 +105,7 @@ describe("POST /api/auth/request-link", () => {
 
 describe("GET /api/auth/verify", () => {
   beforeAll(async () => {
-    await applyD1Migrations(env.DB, phase5Migrations);
+    await applyD1Migrations(env.DB, phase8Migrations);
   });
 
   beforeEach(async () => {
@@ -240,6 +240,38 @@ describe("GET /api/auth/me", () => {
     const body = (await res.json()) as { userId: string; displayName: string };
     expect(body.userId).toBe(ME_USER_ID);
     expect(body.displayName).toBe("metest");
+  });
+});
+
+describe("GET /api/auth/verify — banned user", () => {
+  beforeAll(async () => {
+    await applyD1Migrations(env.DB, phase8Migrations);
+  });
+
+  async function putToken(token: string, email: string) {
+    await env.KV.put(`magic:${token}`, email, { expirationTtl: 900 });
+  }
+
+  it("returns 403 { error: 'account_banned' } instead of creating a session", async () => {
+    const email = "banned@verify-test.com";
+    const userId = crypto.randomUUID();
+    await env.DB.prepare(
+      "INSERT OR IGNORE INTO leaderboard_profiles (user_id, email, display_name, is_banned) VALUES (?, ?, ?, 1)",
+    )
+      .bind(userId, email, "banned_viking")
+      .run();
+
+    const token = "f".repeat(64);
+    await putToken(token, email);
+
+    const res = await SELF.fetch(`${BASE}/api/auth/verify?token=${token}`, {
+      redirect: "manual",
+    });
+
+    expect(res.status).toBe(403);
+    const body = (await res.json()) as { error: string };
+    expect(body.error).toBe("account_banned");
+    expect(res.headers.get("Set-Cookie")).toBeNull();
   });
 });
 

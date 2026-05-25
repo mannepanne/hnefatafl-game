@@ -7,6 +7,7 @@ import { stats } from "./routes/stats";
 import { auth } from "./routes/auth";
 import { games } from "./routes/games";
 import { profile } from "./routes/profile";
+import { admin } from "./routes/admin";
 import { leaderboard } from "./routes/leaderboard";
 import { csrfMiddleware } from "./middleware/csrf";
 import { sessionMiddleware } from "./middleware/session";
@@ -28,6 +29,7 @@ api.route("/", stats);
 api.route("/", auth);
 api.route("/", games);
 api.route("/", profile);
+api.route("/", admin);
 
 app.route("/api", api);
 app.notFound((c) => c.json({ error: "not_found" }, 404));
