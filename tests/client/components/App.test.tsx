@@ -21,7 +21,6 @@ vi.mock('@/client/pages/SignInPage', () => ({ default: () => <div data-testid="s
 vi.mock('@/client/pages/VerifyPage', () => ({ default: () => <div data-testid="verify-page" /> }));
 vi.mock('@/client/pages/LeaderboardPage', () => ({ default: () => <div data-testid="leaderboard-page" /> }));
 vi.mock('@/client/pages/ProfilePage', () => ({ default: () => <div data-testid="profile-page" /> }));
-vi.mock('@/client/pages/PlaceholderPage', () => ({ default: () => <div data-testid="placeholder-page" /> }));
 
 vi.mock('@/client/lib/api', () => ({
   fetchCurrentUser: vi.fn().mockResolvedValue(null),

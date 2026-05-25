@@ -250,6 +250,22 @@ bunx wrangler secret list
 
 ---
 
+## Admin bootstrap
+
+The admin flag is set by direct SQL — there is no UI or API to promote a user to admin. Run this once after first creating an account:
+
+```bash
+# First confirm the account exists and check current state
+bunx wrangler d1 execute hnefatafl-db --remote --command "SELECT user_id, email, is_admin FROM leaderboard_profiles WHERE email = 'magnus.hultberg@gmail.com'"
+
+# Grant admin access
+bunx wrangler d1 execute hnefatafl-db --remote --command "UPDATE leaderboard_profiles SET is_admin = 1 WHERE email = 'magnus.hultberg@gmail.com'"
+```
+
+Only one admin is expected. The `is_admin` flag cannot be set or changed via any API endpoint.
+
+---
+
 ## CI / GitHub Actions secrets
 
 CI runs two jobs:

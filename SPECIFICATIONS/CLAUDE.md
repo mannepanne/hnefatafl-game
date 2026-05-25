@@ -119,7 +119,7 @@ Replace this template guidance with your actual phase list when you:
 
 Development is organised into eight sequential phases mapped to three shippable milestones. Each phase includes scope, acceptance criteria, testing strategy, and PR workflow.
 
-**Current phase:** Phase 8 — admin and contact form. Phase 7 shipped.
+**All phases complete.** v1.0.0 ready to tag after playtesting.
 
 ### v0.1 — Anonymous play
 
@@ -148,10 +148,8 @@ Development is organised into eight sequential phases mapped to three shippable 
 7. **[07-r2-textured-pieces.md](./ARCHIVE/07-r2-textured-pieces.md)** ✓ complete
    Textured piece style with GLSL shader, bundled static assets via `[assets]` binding. **Shipped.**
 
-8. **[08-admin-and-contact.md](./08-admin-and-contact.md)** — *stub spec*
-   Admin panel, contact form, Turnstile, final feature-parity sweep. **v1.0 ships at the end of this phase.**
-
-**Stub specs (Phases 6–8)** are intentionally light. Each gets re-drafted in full using [`00-TEMPLATE-phase.md`](./00-TEMPLATE-phase.md) when its turn comes — details would go stale before then.
+8. **[08-admin-and-contact.md](./ARCHIVE/08-admin-and-contact.md)** ✓ complete
+   Admin panel, contact form, Turnstile, v1.0 polish. **v1.0.0 pending tag.**
 
 ### Supporting documentation
 

@@ -29,7 +29,6 @@ When asked to remember anything, add project memory in this CLAUDE.md (project r
 - **Styling:** Tailwind CSS + shadcn/ui, parchment palette, Cinzel + Cormorant Garamond fonts
 - **3D:** `@react-three/fiber` + `@react-three/drei` + `three`
 - **Database:** Cloudflare D1 (SQLite) + Drizzle ORM
-- **Object storage:** Cloudflare R2 (piece textures)
 - **Key-value:** Cloudflare KV (magic-link tokens, rate-limit buckets)
 - **Email:** Cloudflare Email Sending (beta), Resend on `hultberg.org` as fallback — see [ADR](./REFERENCE/decisions/2026-05-12-email-provider-abstraction.md)
 - **Bot protection:** Cloudflare Turnstile
@@ -40,7 +39,7 @@ When asked to remember anything, add project memory in this CLAUDE.md (project r
 
 **Key integrations:** none external. Everything runs on Cloudflare. See ADR [2026-05-12-cloudflare-only-stack.md](./REFERENCE/decisions/2026-05-12-cloudflare-only-stack.md).
 
-**Current status:** Phase 7 (textured piece style) complete — bundled static assets via `[assets]` binding, GLSL shader, style toggle. Phase 8 (admin and contact) is next.
+**Current status:** Phase 8 (admin panel + contact form) complete. v1.0.0 pending tagging after playtesting.
 
 ## Implementation phases
 
@@ -58,11 +57,9 @@ Eight phases mapped to three shippable milestones:
 **v1.0 — Full game**
 6. [06-leaderboard-and-profile.md](./SPECIFICATIONS/ARCHIVE/06-leaderboard-and-profile.md) — Leaderboard + profile pages ✓
 7. [07-r2-textured-pieces.md](./SPECIFICATIONS/ARCHIVE/07-r2-textured-pieces.md) — Textured piece style, bundled assets via `[assets]` binding ✓
-8. [08-admin-and-contact.md](./SPECIFICATIONS/08-admin-and-contact.md) — Admin panel + contact form, v1.0 ships (stub spec)
+8. [08-admin-and-contact.md](./SPECIFICATIONS/ARCHIVE/08-admin-and-contact.md) — Admin panel + contact form, v1.0 polish ✓
 
-**Phase 8 is a stub.** It captures shape and dependencies; gets re-drafted in full when its turn comes.
-
-**Current phase:** Phase 8 — admin panel and contact form. Phase 7 shipped.
+**All phases complete.** v1.0.0 ready to tag after playtesting (one full game on each difficulty).
 
 ### SPECIFICATIONS/
 - Numbered phase files (active work-in-progress)

@@ -6,9 +6,10 @@ import { ScrollArea } from '@/client/components/ui/scroll-area';
 
 interface PrivacyPageProps {
   onBack: () => void;
+  onShowContact?: () => void;
 }
 
-export default function PrivacyPage({ onBack }: PrivacyPageProps) {
+export default function PrivacyPage({ onBack, onShowContact }: PrivacyPageProps) {
   return (
     <div className="min-h-screen bg-[#f5f0e8] flex flex-col" style={{ fontFamily: 'Cinzel, serif' }}>
       {/* Header */}
@@ -33,15 +34,16 @@ export default function PrivacyPage({ onBack }: PrivacyPageProps) {
             </p>
           </section>
 
-          {/* Who we are */}
+          {/* Who I am */}
           <section>
             <h2 className="text-[#8b4513] text-xl tracking-wider mb-3" style={{ fontFamily: 'Cinzel, serif' }}>
-              Who We Are
+              Who I Am
             </h2>
             <p className="text-[#5c4a38] leading-relaxed text-base">
               Hnefatafl is a personal project &mdash; a digital recreation of the ancient Viking board game,
               built for the pure joy of strategy and Norse history. It is not a commercial product.
               There is no company behind it, no marketing department, and no interest in monetising your data.
+              I am the sole maintainer.
             </p>
           </section>
 
@@ -58,7 +60,7 @@ export default function PrivacyPage({ onBack }: PrivacyPageProps) {
               game statistics and enable leaderboard participation.
             </p>
             <p className="text-[#5c4a38] leading-relaxed text-base">
-              Sign-in is via a one-time magic link sent to your email address. We store your email
+              Sign-in is via a one-time magic link sent to your email address. I store your email
               address, a display name derived from it, and the results of any games you play while
               signed in. No passwords are stored.
             </p>
@@ -66,10 +68,10 @@ export default function PrivacyPage({ onBack }: PrivacyPageProps) {
 
           <div className="h-px bg-gradient-to-r from-transparent via-[#c4b8a8] to-transparent" />
 
-          {/* What data we collect */}
+          {/* What data I collect */}
           <section>
             <h2 className="text-[#8b4513] text-xl tracking-wider mb-3" style={{ fontFamily: 'Cinzel, serif' }}>
-              What Data We Collect and Why
+              What Data I Collect and Why
             </h2>
             <p className="text-[#5c4a38] leading-relaxed text-base mb-3">
               <strong>Anonymous users:</strong> A site-wide counter of games played. This is a single integer
@@ -82,7 +84,7 @@ export default function PrivacyPage({ onBack }: PrivacyPageProps) {
               Cloudflare D1 and is used to show your personal statistics.
             </p>
             <p className="text-[#5c4a38] leading-relaxed text-base">
-              We also use Cloudflare Web Analytics for anonymous page-view statistics (referring page,
+              I also use Cloudflare Web Analytics for anonymous page-view statistics (referring page,
               approximate country, browser type &mdash; all in aggregate, no individual identification).
             </p>
           </section>
@@ -95,12 +97,12 @@ export default function PrivacyPage({ onBack }: PrivacyPageProps) {
               Contact Form
             </h2>
             <p className="text-[#5c4a38] leading-relaxed text-base mb-3">
-              When you use the contact form, your email address and message are delivered to the
-              maintainer via email. Your email address is set as a <em>Reply-To</em> header so the
-              maintainer can reply to you directly.
+              When you use the contact form, your email address and message are delivered to me
+              via email. Your email address is set as a <em>Reply-To</em> header so I can
+              reply to you directly from my inbox.
             </p>
             <p className="text-[#5c4a38] leading-relaxed text-base mb-3">
-              <strong>Your email address and message content are not stored in our database.</strong> They
+              <strong>Your email address and message content are not stored in the database.</strong> They
               exist only in the email that is sent. Once the email is delivered, no copy is retained by
               this service.
             </p>
@@ -112,14 +114,14 @@ export default function PrivacyPage({ onBack }: PrivacyPageProps) {
 
           <div className="h-px bg-gradient-to-r from-transparent via-[#c4b8a8] to-transparent" />
 
-          {/* What we do not collect */}
+          {/* What I do not collect */}
           <section>
             <h2 className="text-[#8b4513] text-xl tracking-wider mb-3" style={{ fontFamily: 'Cinzel, serif' }}>
-              What We Do Not Collect
+              What I Do Not Collect
             </h2>
             <p className="text-[#5c4a38] leading-relaxed text-base">
-              We do not use cross-site tracking or personal profiling. We do not collect device
-              fingerprints or browsing habits beyond this site. We do not sell or share your data with
+              I do not use cross-site tracking or personal profiling. I do not collect device
+              fingerprints or browsing habits beyond this site. I do not sell or share your data with
               third parties. All game logic runs in your browser; move history is never sent to a server.
             </p>
           </section>
@@ -129,10 +131,12 @@ export default function PrivacyPage({ onBack }: PrivacyPageProps) {
           {/* Cookies and session */}
           <section>
             <h2 className="text-[#8b4513] text-xl tracking-wider mb-3" style={{ fontFamily: 'Cinzel, serif' }}>
-              Cookies and Session
+              Cookies and Local Storage
             </h2>
             <p className="text-[#5c4a38] leading-relaxed text-base mb-3">
-              <strong>Anonymous users:</strong> No cookies are set.
+              <strong>Anonymous users:</strong> No cookies are set. Your piece style preference (ornate
+              or textured) is saved in <code className="font-mono text-sm">localStorage</code> in your
+              browser &mdash; it never leaves your device.
             </p>
             <p className="text-[#5c4a38] leading-relaxed text-base">
               <strong>Signed-in users:</strong> A session cookie named <code className="font-mono text-sm">hs</code> is
@@ -169,14 +173,18 @@ export default function PrivacyPage({ onBack }: PrivacyPageProps) {
               permanently removes your email address, display name, and all game results.
             </p>
             <p className="text-[#5c4a38] leading-relaxed text-base">
-              To delete your account, contact{' '}
-              <a
-                href="mailto:magnus.hultberg@gmail.com"
-                className="text-[#8b4513] hover:underline"
-              >
-                magnus.hultberg@gmail.com
-              </a>
-              . A self-service deletion button will be added in a future update.
+              To delete your account, use the{' '}
+              {onShowContact ? (
+                <button
+                  onClick={onShowContact}
+                  className="text-[#8b4513] hover:underline"
+                >
+                  contact form
+                </button>
+              ) : (
+                'contact form'
+              )}{' '}
+              and I will take care of it.
             </p>
           </section>
 
@@ -188,8 +196,8 @@ export default function PrivacyPage({ onBack }: PrivacyPageProps) {
               Advertising
             </h2>
             <p className="text-[#5c4a38] leading-relaxed text-base">
-              We may in the future display simple advertisements to help support the running costs
-              of this project. If we do, these will be contextual and non-personalised &mdash;
+              I may in the future display simple advertisements to help support the running costs
+              of this project. If I do, these will be contextual and non-personalised &mdash;
               they will never be targeted based on browsing history or any personal data.
             </p>
           </section>
@@ -215,14 +223,18 @@ export default function PrivacyPage({ onBack }: PrivacyPageProps) {
               Contact
             </h2>
             <p className="text-[#5c4a38] leading-relaxed text-base">
-              Questions about this policy? Get in touch at{' '}
-              <a
-                href="mailto:magnus.hultberg@gmail.com"
-                className="text-[#8b4513] hover:underline"
-              >
-                magnus.hultberg@gmail.com
-              </a>
-              .
+              Questions about this policy?{' '}
+              {onShowContact ? (
+                <button
+                  onClick={onShowContact}
+                  className="text-[#8b4513] hover:underline"
+                >
+                  Get in touch
+                </button>
+              ) : (
+                'Get in touch'
+              )}{' '}
+              and I&apos;ll get back to you as soon as I can.
             </p>
           </section>
 

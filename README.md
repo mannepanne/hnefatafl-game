@@ -2,11 +2,13 @@
 
 A faithful browser port of the Viking-age board game Hnefatafl ("king's table"). Single-player against an AI on a 3D board, three difficulty levels, Copenhagen ruleset on an 11×11 board.
 
-Runs entirely on Cloudflare's free plan — Workers + D1 + KV + R2 — at [hnefatafl.hultberg.org](https://hnefatafl.hultberg.org).
+Live at [hnefatafl.hultberg.org](https://hnefatafl.hultberg.org). Runs entirely on Cloudflare's free plan — Workers + D1 + KV.
 
-## Status
+## How to play
 
-**Phase 1 (Foundation):** in progress on `feature/phase-1-foundation`. See [SPECIFICATIONS/01-foundation.md](./SPECIFICATIONS/01-foundation.md) for what Phase 1 ships. Subsequent phases are listed in [CLAUDE.md](./CLAUDE.md).
+Hnefatafl is an asymmetric game. The **defender** controls a king and twelve warriors starting in the centre; the goal is to get the king to any corner. The **attacker** controls twenty-four warriors starting on the edges; the goal is to capture the king first.
+
+Pick a side and a difficulty (Thrall, Karl, or Jarl) and play against the AI on a 3D board.
 
 ## Quick start
 
@@ -23,15 +25,17 @@ bun run deploy         # build + wrangler deploy (requires wrangler login; mergi
 
 ## First-time Cloudflare setup
 
-Production deploys need real D1 / KV IDs in `wrangler.toml` (currently placeholders) and a Custom Domain attached to the Worker. Full walkthrough: [REFERENCE/environment-setup.md](./REFERENCE/environment-setup.md).
+Production deploys need real D1 / KV IDs in `wrangler.toml` and a Custom Domain attached to the Worker. Full walkthrough: [REFERENCE/environment-setup.md](./REFERENCE/environment-setup.md).
 
 ## Stack
 
 - **Runtime:** Cloudflare Workers (Hono) + Static Assets binding (single deploy unit for SPA + API)
 - **Frontend:** React 18 + Vite + TypeScript (strict) + Tailwind + shadcn/ui
-- **3D board (Phase 3):** `@react-three/fiber` + `drei` + `three`
+- **3D board:** `@react-three/fiber` + `drei` + `three`
 - **Database:** Cloudflare D1 + Drizzle ORM
-- **KV / R2:** Cloudflare KV (magic-link tokens, rate-limits), R2 (piece textures)
+- **KV:** Cloudflare KV (magic-link tokens, rate-limits)
+- **Email:** Cloudflare Email Sending (magic-link auth, contact form notifications)
+- **Bot protection:** Cloudflare Turnstile (contact form)
 - **Tests:** Vitest + `@cloudflare/vitest-pool-workers`
 - **Package manager:** Bun
 
@@ -39,11 +43,13 @@ Production deploys need real D1 / KV IDs in `wrangler.toml` (currently placehold
 
 ```
 src/
-  worker/        Worker entry, Hono routes, types
+  worker/        Worker entry, Hono routes, email, types
   client/        React SPA (Vite entry, pages, components)
   db/            Drizzle schema + migrations
+  shared/        Game engine and AI (pure TypeScript, no dependencies)
 tests/
   worker/        Workers-pool tests (real bindings via Miniflare)
+  client/        Browser-pool tests (React components)
   shared/        Node-pool tests (pure logic)
 SPECIFICATIONS/  Active phase specs (and ORIGINAL_IDEA + ARCHIVE)
 REFERENCE/       How-it-works docs + ADRs (decisions/)
@@ -52,7 +58,7 @@ REFERENCE/       How-it-works docs + ADRs (decisions/)
 
 ## Origin
 
-Port of an existing prototype ([SPECIFICATIONS/ORIGINAL_IDEA/ClaudeShipSource/](./SPECIFICATIONS/ORIGINAL_IDEA/ClaudeShipSource/)) onto a Cloudflare-only stack. Game behaviour, visuals, and AI feel match the prototype — the port is faithful, not a redesign. Improvements wait until v1.0 ships.
+Port of an existing prototype ([SPECIFICATIONS/ORIGINAL_IDEA/ClaudeShipSource/](./SPECIFICATIONS/ORIGINAL_IDEA/ClaudeShipSource/)) onto a Cloudflare-only stack. Game behaviour, visuals, and AI feel match the prototype — the port is faithful, not a redesign.
 
 ## License
 

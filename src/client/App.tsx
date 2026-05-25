@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import type { Side, Difficulty } from '@/shared/game/types';
-import { type AppView, isPlaceholderView, VIEW_TO_PATH, PATH_TO_VIEW, normalizePath } from '@/client/state/appView';
+import { type AppView, VIEW_TO_PATH, PATH_TO_VIEW, normalizePath } from '@/client/state/appView';
 import type { CurrentUser } from '@/client/lib/api';
 import { fetchCurrentUser } from '@/client/lib/api';
 import MenuPage from '@/client/pages/MenuPage';
@@ -16,7 +16,6 @@ import LeaderboardPage from '@/client/pages/LeaderboardPage';
 import ProfilePage from '@/client/pages/ProfilePage';
 import AdminPage from '@/client/pages/AdminPage';
 import ContactPage from '@/client/pages/ContactPage';
-import PlaceholderPage from '@/client/pages/PlaceholderPage';
 
 interface GameConfig {
   side: Side;
@@ -111,7 +110,7 @@ export function App() {
   }
 
   if (view === 'privacy') {
-    return <PrivacyPage onBack={() => navigate('menu')} />;
+    return <PrivacyPage onBack={() => navigate('menu')} onShowContact={() => navigate('contact')} />;
   }
 
   if (view === 'signin') {
@@ -161,10 +160,6 @@ export function App() {
 
   if (view === 'contact') {
     return <ContactPage onBack={() => navigate('menu')} onShowPrivacy={() => navigate('privacy')} currentUser={currentUser} />;
-  }
-
-  if (isPlaceholderView(view)) {
-    return <PlaceholderPage onBack={() => navigate('menu')} />;
   }
 
   return (
