@@ -1,4 +1,4 @@
-// ABOUT: Performance smoke tests — Karl <100ms median, Jarl <250ms median.
+// ABOUT: Performance smoke tests — Karl <100ms median, Jarl <500ms median.
 // ABOUT: Opt-in via RUN_PERF=1 bun run test (skipped in the default suite).
 
 import { describe, it, expect } from 'vitest';
@@ -27,7 +27,7 @@ describe.skipIf(!RUN_PERF)('perf — opt-in via RUN_PERF=1', () => {
     expect(median(times)).toBeLessThan(100);
   });
 
-  it('Jarl move < 250ms median over 20 runs', () => {
+  it('Jarl move < 500ms median over 20 runs', () => {
     const state = createInitialState();
     const times: number[] = [];
     for (let i = 0; i < 20; i++) {
@@ -35,6 +35,6 @@ describe.skipIf(!RUN_PERF)('perf — opt-in via RUN_PERF=1', () => {
       getJarlMove(state, 'attackers', makeSeedRng(i));
       times.push(performance.now() - start);
     }
-    expect(median(times)).toBeLessThan(250);
+    expect(median(times)).toBeLessThan(500);
   });
 });

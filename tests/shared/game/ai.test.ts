@@ -48,9 +48,9 @@ describe('evaluateBoard', () => {
     // King at {0,1}: corner dist=1, has corner path to {0,0}, on top edge
     const k = king(0, 1, 'king');
     const s = makeState([k], 'defenders');
-    // Attacker view: material(0-1*2)*100=-200, dist 1*50=50, corner path -2000, edge -300 → -2450
-    expect(evaluateBoard(s, 'attackers')).toBe(-2450);
-    expect(evaluateBoard(s, 'defenders')).toBe(2450);
+    // Attacker view: material(0-1*2)*100=-200, dist 1*90=+90, corner path -2000, edge -300 → -2410
+    expect(evaluateBoard(s, 'attackers')).toBe(-2410);
+    expect(evaluateBoard(s, 'defenders')).toBe(2410);
   });
 
   it('favours attackers when king is surrounded by attackers', () => {
@@ -101,15 +101,15 @@ describe('evaluateBoardFast', () => {
     expect(evaluateBoardFast(s, 'defenders')).toBe(-100000);
   });
 
-  it('omits the corner-path penalty (king one step from corner)', () => {
+  it('uses a lighter corner-path penalty than the full evaluator', () => {
     const k = king(0, 1, 'king');
     const s = makeState([k], 'defenders');
     const full = evaluateBoard(s, 'attackers');
     const fast = evaluateBoardFast(s, 'attackers');
-    // Fast misses the -2000 corner-path penalty → less negative than full
+    // Fast uses -1500 for corner path vs -2000 in full → less negative than full
     expect(fast).toBeGreaterThan(full);
-    // Fast: material -200, dist +50, edge -300 → -450
-    expect(fast).toBe(-450);
+    // Fast: material -200, dist 1*90=+90, corner path -1500, edge -300 → -1910
+    expect(fast).toBe(-1910);
   });
 });
 

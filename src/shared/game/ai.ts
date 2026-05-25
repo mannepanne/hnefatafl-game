@@ -73,7 +73,7 @@ export function evaluateBoard(state: GameState, forSide: Side): number {
   score += (attackers - defenders * 2) * 100;
 
   const kingCornerDist = manhattanToNearestCorner(king.position);
-  score += kingCornerDist * 50;
+  score += kingCornerDist * 90;
 
   if (kingHasCornerPath(state.board, king)) {
     score -= 2000;
@@ -117,8 +117,9 @@ export function evaluateBoard(state: GameState, forSide: Side): number {
   return forSide === 'attackers' ? score : -score;
 }
 
-// Cheaper evaluator for per-ply pre-filtering — omits kingHasCornerPath,
-// corner-adjacency, piece-in-danger, and attacker-centrality terms.
+// Cheaper evaluator for per-ply pre-filtering — omits corner-adjacency,
+// piece-in-danger, and attacker-centrality terms. Includes kingHasCornerPath
+// at a lighter weight than the full evaluator so beam selection is escape-aware.
 export function evaluateBoardFast(state: GameState, forSide: Side): number {
   if (state.gameOver) {
     if (state.winner === forSide) return 100000;
@@ -135,7 +136,11 @@ export function evaluateBoardFast(state: GameState, forSide: Side): number {
   score += (attackers - defenders * 2) * 100;
 
   const kingCornerDist = manhattanToNearestCorner(king.position);
-  score += kingCornerDist * 50;
+  score += kingCornerDist * 90;
+
+  if (kingHasCornerPath(state.board, king)) {
+    score -= 1500;
+  }
 
   if (isOnEdge(king.position)) {
     score -= 300;
@@ -303,11 +308,11 @@ export function getThrallMove(state: GameState, side: Side, rng: () => number): 
 }
 
 export function getKarlMove(state: GameState, side: Side, rng: () => number): Move | null {
-  return searchFromRoot(state, side, { widths: [15, 6], jitter: 15, rng });
+  return searchFromRoot(state, side, { widths: [15, 6], jitter: 6, rng });
 }
 
 export function getJarlMove(state: GameState, side: Side, rng: () => number): Move | null {
-  return searchFromRoot(state, side, { widths: [12, 6, 4], jitter: 2, rng });
+  return searchFromRoot(state, side, { widths: [12, 6, 4, 3], jitter: 0, rng });
 }
 
 export function getAIMove(
