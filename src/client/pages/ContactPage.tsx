@@ -109,7 +109,7 @@ export default function ContactPage({ onBack, onShowPrivacy, currentUser }: Cont
           </p>
           {onShowPrivacy && (
             <p className="text-xs text-[#8b7a68] mb-8" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
-              Your message is handled in accordance with our{' '}
+              Your message is handled in accordance with the{' '}
               <button
                 onClick={onShowPrivacy}
                 className="underline hover:text-[#3a2a1a] transition-colors"
@@ -144,35 +144,55 @@ export default function ContactPage({ onBack, onShowPrivacy, currentUser }: Cont
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="your@email.com"
-            required
-            disabled={loading}
-            className="w-full px-4 py-3 bg-white border border-[#c8b89a] rounded text-[#3a2a1a] text-sm placeholder-[#b8a888] focus:outline-none focus:border-[#8b6914] disabled:opacity-60"
-            style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '16px' }}
-          />
-
-          <div className="relative">
-            <textarea
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Your message…"
+          <div className="space-y-1">
+            <label
+              htmlFor="contact-email"
+              className="block text-xs tracking-[0.15em] uppercase text-[#8b7a68]"
+              style={{ fontFamily: 'Cinzel, serif' }}
+            >
+              Your email
+            </label>
+            <input
+              id="contact-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="your@email.com"
               required
               disabled={loading}
-              rows={5}
-              maxLength={5000}
-              className="w-full px-4 py-3 bg-white border border-[#c8b89a] rounded text-[#3a2a1a] text-sm placeholder-[#b8a888] focus:outline-none focus:border-[#8b6914] disabled:opacity-60 resize-none"
+              className="w-full px-4 py-3 bg-white border border-[#c8b89a] rounded text-[#3a2a1a] text-sm placeholder-[#b8a888] focus:outline-none focus:border-[#8b6914] disabled:opacity-60"
               style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '16px' }}
             />
-            <span
-              className="absolute bottom-2 right-3 text-xs text-[#b8a888] pointer-events-none"
-              style={{ fontFamily: 'Cormorant Garamond, serif' }}
+          </div>
+
+          <div className="space-y-1">
+            <label
+              htmlFor="contact-message"
+              className="block text-xs tracking-[0.15em] uppercase text-[#8b7a68]"
+              style={{ fontFamily: 'Cinzel, serif' }}
             >
-              {message.length} / 5000
-            </span>
+              Message
+            </label>
+            <div className="relative">
+              <textarea
+                id="contact-message"
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Your message…"
+                required
+                disabled={loading}
+                rows={5}
+                maxLength={5000}
+                className="w-full px-4 py-3 bg-white border border-[#c8b89a] rounded text-[#3a2a1a] text-sm placeholder-[#b8a888] focus:outline-none focus:border-[#8b6914] disabled:opacity-60 resize-none"
+                style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '16px' }}
+              />
+              <span
+                className="absolute bottom-2 right-3 text-xs text-[#b8a888] pointer-events-none"
+                style={{ fontFamily: 'Cormorant Garamond, serif' }}
+              >
+                {message.length} / 5000
+              </span>
+            </div>
           </div>
 
           {siteKey ? (
