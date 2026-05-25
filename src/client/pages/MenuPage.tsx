@@ -64,7 +64,7 @@ export default function MenuPage({ currentUser, onStartGame, onShowRules, onShow
           </p>
           {gamesCount !== null && (
             <p className="text-[#8b7a68] text-[10px] tracking-[0.25em] uppercase mt-1">
-              {gamesCount.toLocaleString()} {gamesCount === 1 ? 'game' : 'games'} played
+              {gamesCount.toLocaleString()} {gamesCount === 1 ? 'battle' : 'battles'} fought on this board
             </p>
           )}
         </div>
