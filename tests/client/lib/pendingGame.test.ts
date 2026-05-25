@@ -104,6 +104,11 @@ describe('pendingGame', () => {
       expect(getPendingGameResult()).toBeNull();
     });
 
+    it('returns null when JSON is valid but savedAt is missing or wrong type', () => {
+      localStorage.setItem('hnefatafl_pending_game', JSON.stringify({ won: true }));
+      expect(getPendingGameResult()).toBeNull();
+    });
+
     it('returns null when localStorage.getItem throws', () => {
       vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
         throw new Error('storage unavailable');

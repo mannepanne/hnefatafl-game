@@ -39,6 +39,11 @@ What the hook approves and why, where it sits in the call path alongside `safety
 
 Admin `requireAdmin` middleware, all five `/api/admin/*` endpoints, self-protection rules, ban enforcement at verify time, contact form parse → Turnstile fail-closed → rate-limit → email flow, client-side Turnstile lazy-loading, and the `Emailer` interface.
 
+### [post-game-claim-flow.md](./post-game-claim-flow.md)
+**When to read:** Debugging anonymous game claims after sign-in, modifying the magic-link auth round-trip, or extending the pending game feature.
+
+localStorage-staging pattern that bridges the cold-page-reload boundary in magic-link auth: save → send link → verify → claim.
+
 ### [game-engine.md](./game-engine.md)
 **When to read:** Understanding engine internals, investigating a capture or win-condition bug, extending AI difficulty, or archiving the Phase 2 spec.
 

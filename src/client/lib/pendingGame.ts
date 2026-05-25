@@ -28,6 +28,7 @@ export function getPendingGameResult(): PendingGameResult | null {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as PendingGameResult;
+    if (typeof parsed.savedAt !== 'number') return null;
     if (Date.now() - parsed.savedAt > TTL_MS) return null;
     return parsed;
   } catch {

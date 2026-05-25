@@ -1,11 +1,14 @@
 // ABOUT: Tests for App routing — initial view selection, URL synchronisation, and popstate handling.
+// ABOUT: Also covers VerifyPage.onSuccess claim flow (pending game staging → recordGameResult → navigate).
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 
-// MenuPage props are captured so tests can trigger navigation callbacks.
+// MenuPage and VerifyPage props are captured so tests can trigger navigation callbacks.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let capturedMenuProps: any = {};
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let capturedVerifyProps: any = {};
 
 vi.mock('@/client/pages/MenuPage', () => ({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -18,21 +21,37 @@ vi.mock('@/client/pages/GamePage', () => ({ default: () => <div data-testid="gam
 vi.mock('@/client/pages/RulesPage', () => ({ default: () => <div data-testid="rules-page" /> }));
 vi.mock('@/client/pages/PrivacyPage', () => ({ default: () => <div data-testid="privacy-page" /> }));
 vi.mock('@/client/pages/SignInPage', () => ({ default: () => <div data-testid="signin-page" /> }));
-vi.mock('@/client/pages/VerifyPage', () => ({ default: () => <div data-testid="verify-page" /> }));
+vi.mock('@/client/pages/VerifyPage', () => ({
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  default: (props: any) => {
+    capturedVerifyProps = props;
+    return <div data-testid="verify-page" />;
+  },
+}));
 vi.mock('@/client/pages/LeaderboardPage', () => ({ default: () => <div data-testid="leaderboard-page" /> }));
 vi.mock('@/client/pages/ProfilePage', () => ({ default: () => <div data-testid="profile-page" /> }));
 
 vi.mock('@/client/lib/api', () => ({
   fetchCurrentUser: vi.fn().mockResolvedValue(null),
+  recordGameResult: vi.fn().mockResolvedValue(undefined),
 }));
 
-import { fetchCurrentUser } from '@/client/lib/api';
+vi.mock('@/client/lib/pendingGame', () => ({
+  getPendingGameResult: vi.fn().mockReturnValue(null),
+  clearPendingGameResult: vi.fn(),
+}));
+
+import { fetchCurrentUser, recordGameResult } from '@/client/lib/api';
+import { getPendingGameResult } from '@/client/lib/pendingGame';
 import { App } from '@/client/App';
 
 describe('App', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     capturedMenuProps = {};
+    capturedVerifyProps = {};
+    vi.mocked(getPendingGameResult).mockReturnValue(null);
+    vi.mocked(recordGameResult).mockResolvedValue(undefined);
     // Reset to / between tests that use jsdom's native history.
     window.history.pushState(null, '', '/');
   });
@@ -183,6 +202,101 @@ describe('App', () => {
       expect(screen.queryByTestId('game-page')).toBeNull();
       expect(screen.getByTestId('menu-page')).toBeTruthy();
       expect(replaceState).toHaveBeenCalledWith(null, '', '/');
+    });
+  });
+
+  describe('VerifyPage.onSuccess claim flow', () => {
+    const mockUser = { id: 'u1', email: 'a@b.com', displayName: 'viking_1234' };
+    const pendingGame = {
+      won: true,
+      playerSide: 'defenders' as const,
+      difficulty: 'karl' as const,
+      durationSeconds: 120,
+      moveCount: 20,
+      savedAt: Date.now(),
+    };
+
+    it('shows the claiming screen while the pending game is being submitted', async () => {
+      vi.mocked(getPendingGameResult).mockReturnValue(pendingGame);
+      // Never resolves — keeps the app in the claiming state for the assertion.
+      vi.mocked(recordGameResult).mockReturnValue(new Promise(() => {}));
+
+      vi.stubGlobal('location', { pathname: '/auth/verify', search: '', href: 'http://localhost/auth/verify' });
+      render(<App />);
+
+      await act(async () => {
+        void capturedVerifyProps.onSuccess(mockUser);
+        await Promise.resolve();
+      });
+
+      expect(screen.getByText(/saving your battle/i)).toBeInTheDocument();
+    });
+
+    it('calls recordGameResult with the correct payload and navigates to profile', async () => {
+      vi.mocked(getPendingGameResult).mockReturnValue(pendingGame);
+
+      vi.stubGlobal('location', { pathname: '/auth/verify', search: '', href: 'http://localhost/auth/verify' });
+      render(<App />);
+
+      await act(async () => {
+        await capturedVerifyProps.onSuccess(mockUser);
+      });
+
+      expect(recordGameResult).toHaveBeenCalledWith({
+        playerSide: 'defenders',
+        winnerSide: 'defenders',
+        difficulty: 'karl',
+        durationSeconds: 120,
+        moveCount: 20,
+      });
+      expect(screen.getByTestId('profile-page')).toBeTruthy();
+    });
+
+    it('derives winnerSide correctly for a loss (won=false, attackers playing)', async () => {
+      vi.mocked(getPendingGameResult).mockReturnValue({
+        ...pendingGame,
+        won: false,
+        playerSide: 'attackers',
+      });
+
+      vi.stubGlobal('location', { pathname: '/auth/verify', search: '', href: 'http://localhost/auth/verify' });
+      render(<App />);
+
+      await act(async () => {
+        await capturedVerifyProps.onSuccess(mockUser);
+      });
+
+      expect(recordGameResult).toHaveBeenCalledWith(
+        expect.objectContaining({ playerSide: 'attackers', winnerSide: 'defenders' }),
+      );
+    });
+
+    it('navigates to menu when there is no pending game', async () => {
+      vi.mocked(getPendingGameResult).mockReturnValue(null);
+
+      vi.stubGlobal('location', { pathname: '/auth/verify', search: '', href: 'http://localhost/auth/verify' });
+      render(<App />);
+
+      await act(async () => {
+        await capturedVerifyProps.onSuccess(mockUser);
+      });
+
+      expect(recordGameResult).not.toHaveBeenCalled();
+      expect(screen.getByTestId('menu-page')).toBeTruthy();
+    });
+
+    it('swallows recordGameResult errors and still navigates to profile', async () => {
+      vi.mocked(getPendingGameResult).mockReturnValue(pendingGame);
+      vi.mocked(recordGameResult).mockRejectedValue(new Error('network error'));
+
+      vi.stubGlobal('location', { pathname: '/auth/verify', search: '', href: 'http://localhost/auth/verify' });
+      render(<App />);
+
+      await act(async () => {
+        await capturedVerifyProps.onSuccess(mockUser);
+      });
+
+      expect(screen.getByTestId('profile-page')).toBeTruthy();
     });
   });
 });

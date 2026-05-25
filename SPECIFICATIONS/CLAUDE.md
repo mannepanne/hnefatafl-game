@@ -119,7 +119,7 @@ Replace this template guidance with your actual phase list when you:
 
 Development is organised into eight sequential phases mapped to three shippable milestones. Each phase includes scope, acceptance criteria, testing strategy, and PR workflow.
 
-**All phases complete.** v1.0.0 ready to tag after playtesting.
+**Phase 9 complete.** v1.0.0 ready to tag after playtesting.
 
 ### v0.1 — Anonymous play
 
@@ -149,7 +149,10 @@ Development is organised into eight sequential phases mapped to three shippable 
    Textured piece style with GLSL shader, bundled static assets via `[assets]` binding. **Shipped.**
 
 8. **[08-admin-and-contact.md](./ARCHIVE/08-admin-and-contact.md)** ✓ complete
-   Admin panel, contact form, Turnstile, v1.0 polish. **v1.0.0 pending tag.**
+   Admin panel, contact form, Turnstile, v1.0 polish.
+
+9. **[09-post-game-signup-capture.md](./09-post-game-signup-capture.md)** ✓ complete
+   Post-game sign-up CTA with localStorage-staging claim flow. **v1.0.0 pending tag.**
 
 ### Supporting documentation
 
