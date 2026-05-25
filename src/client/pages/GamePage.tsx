@@ -269,6 +269,7 @@ export default function GamePage({ playerSide, difficulty, currentUser, onBackTo
           difficulty={difficulty}
           duration={gameDuration ?? 0}
           moveCount={gameState.moveCount}
+          isAuthenticated={!!currentUser}
           onPlayAgain={newGame}
           onBackToMenu={onBackToMenu}
         />
