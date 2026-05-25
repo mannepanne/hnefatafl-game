@@ -69,8 +69,9 @@ export default function GameOverDialog({
   const recorded = useRef(false);
 
   useEffect(() => {
-    if (recorded.current || isAuthenticated) return;
+    if (recorded.current) return;
     recorded.current = true;
+    if (isAuthenticated) return;
     incrementAnonymousGamesCount();
   }, [isAuthenticated]);
 
