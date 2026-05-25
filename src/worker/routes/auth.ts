@@ -66,7 +66,12 @@ auth.post("/auth/request-link", async (c) => {
 
   const url = `${c.env.APP_URL}/auth/verify?token=${token}`;
   const emailer = createEmailer(c.env);
-  await emailer.sendMagicLink(email, url);
+  try {
+    await emailer.sendMagicLink(email, url);
+  } catch (err) {
+    console.error('[auth] sendMagicLink failed:', err);
+    return c.json({ error: 'server_error' }, 500);
+  }
 
   return c.json({ ok: true });
 });
