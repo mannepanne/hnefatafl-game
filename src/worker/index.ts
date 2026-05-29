@@ -12,6 +12,7 @@ import { leaderboard } from "./routes/leaderboard";
 import { contact } from "./routes/contact";
 import { csrfMiddleware } from "./middleware/csrf";
 import { sessionMiddleware } from "./middleware/session";
+import { withSecurityHeaders } from "./middleware/security-headers";
 import type { SessionUser } from "./middleware/session";
 
 type Variables = { user: SessionUser | null };
@@ -39,9 +40,9 @@ app.notFound((c) => c.json({ error: "not_found" }, 404));
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname.startsWith("/api/")) {
-      return app.fetch(request, env, ctx);
-    }
-    return env.ASSETS.fetch(request);
+    const res = url.pathname.startsWith("/api/")
+      ? await app.fetch(request, env, ctx)
+      : await env.ASSETS.fetch(request);
+    return withSecurityHeaders(res);
   },
 } satisfies ExportedHandler<Env>;
