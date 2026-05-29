@@ -145,6 +145,16 @@ The CI smoke test hits `GET /api/health` with five retries. If it still fails:
 2. Check Worker logs in the Cloudflare dashboard for error details
 3. `bunx wrangler rollback` to the previous version while investigating
 
+### Header / HTML change deployed but the live site still shows the old version
+
+The root HTML is served through the Cloudflare edge cache (`cf-cache-status: HIT` on the response). After deploying a change to response headers or `index.html`, a stale cached copy can mask it — e.g. a [securityheaders.com](https://securityheaders.com/) rescan still showing the pre-change grade. Purge the cache before concluding the deploy failed:
+
+```bash
+curl -sI https://hnefatafl.hultberg.org/ | grep -i cf-cache-status   # HIT = serving cached
+```
+
+Then purge via the Cloudflare dashboard (Caching → Configuration → Purge Everything) and re-check. Security response headers are set in `src/worker/middleware/security-headers.ts`.
+
 ---
 
 ## Authentication / session issues

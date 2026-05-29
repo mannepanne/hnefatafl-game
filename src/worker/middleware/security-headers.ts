@@ -1,5 +1,6 @@
 // ABOUT: Security response headers (CSP, Referrer-Policy, etc.) applied to every response.
 // ABOUT: HSTS is intentionally omitted — it is set at the Cloudflare edge to keep one source of truth.
+// Decision rationale: REFERENCE/decisions/2026-05-29-security-response-headers.md
 
 // Content-Security-Policy scoped to the resources the app actually loads:
 // - script: bundled app JS (self), Cloudflare Web Analytics beacon, Turnstile widget
@@ -18,7 +19,7 @@ const CONTENT_SECURITY_POLICY = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob:",
-  "connect-src 'self' https://cloudflareinsights.com https://challenges.cloudflare.com",
+  "connect-src 'self' https://cloudflareinsights.com https://static.cloudflareinsights.com https://challenges.cloudflare.com",
   "frame-src https://challenges.cloudflare.com",
   "worker-src 'self' blob:",
 ].join("; ");
@@ -32,6 +33,7 @@ const PERMISSIONS_POLICY = [
   "encrypted-media=()",
   "geolocation=()",
   "gyroscope=()",
+  "interest-cohort=()",
   "magnetometer=()",
   "microphone=()",
   "midi=()",

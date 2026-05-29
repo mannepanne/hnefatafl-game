@@ -70,6 +70,7 @@ async function makeSessionCookie(): Promise<string> {
 - `health.test.ts` — GET /api/health
 - `kv-binding.test.ts` — KV connectivity smoke test
 - `profile.test.ts` — DELETE /api/profile/me (account deletion + cascade)
+- `security-headers.test.ts` — security response headers (CSP, referrer, frame, content-type) on API and asset paths
 - `session.test.ts` — session middleware (cookie read, HMAC verify, sliding refresh)
 - `stats.test.ts` — GET/POST /api/stats/anonymous-games
 - `token.test.ts` — magic-link token helpers (generate, store, consume)

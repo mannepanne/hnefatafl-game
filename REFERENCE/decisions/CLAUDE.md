@@ -131,6 +131,7 @@ grep -r "authentication" REFERENCE/decisions/
 
 **Format:** Listed chronologically (newest first)
 
+- [2026-05-29 — Security response headers set in the Worker; CSP enforced, HSTS at the edge, preload declined](./2026-05-29-security-response-headers.md) — a single `withSecurityHeaders()` wrapper sets CSP/X-Content-Type-Options/X-Frame-Options/Referrer-Policy/Permissions-Policy on both API and asset responses; CSP is enforced (all external origins audited: Google Fonts, Cloudflare Insights, Turnstile), HSTS stays at the edge to avoid a second source of truth, and `preload` is declined to avoid committing all of `hultberg.org`.
 - [2026-05-25 — API routes may mount on bare app router only when explicitly justified](./2026-05-25-bare-app-mount-csrf-bypass.md) — `/api/contact` (Turnstile anti-abuse) and `/api/leaderboard` (avoid Set-Cookie for edge caching) bypass CSRF/session middleware; each exception is documented and justified in the ADR.
 - [2026-05-23 — Route SPA-handled paths separately from Worker API paths](./2026-05-23-cloudflare-spa-fallback-routing.md) — Cloudflare's `not_found_handling=single-page-application` intercepts browser navigation before the Worker; JS `fetch()` bypasses it. Any URL needing Worker processing must use `/api/` or a SPA path + JS fetch two-hop.
 - [2026-05-22 — Leaderboard side/difficulty filters deferred](./2026-05-22-leaderboard-filter-deferral.md) — Phase 6 ships without per-side/per-difficulty filter controls; single ranked list is sufficient for v1.0 and avoids premature UI complexity.
