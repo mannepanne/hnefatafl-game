@@ -7,6 +7,8 @@ compatibility_flags = ["nodejs_compat"]
 directory = "./dist/client"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
+# Keep in sync with wrangler.toml — see ADR 2026-05-29-security-response-headers.md.
+run_worker_first = true
 
 [[d1_databases]]
 binding = "DB"
