@@ -145,15 +145,26 @@ The CI smoke test hits `GET /api/health` with five retries. If it still fails:
 2. Check Worker logs in the Cloudflare dashboard for error details
 3. `bunx wrangler rollback` to the previous version while investigating
 
+### Security headers missing on `/` but present on SPA routes (`/rules`) and `/api/*`
+
+**This is a Worker-bypass, not a cache problem — check it first.** With a Worker + an `[assets]` binding, Cloudflare's default is to serve any request that matches a physical file (like `/` → `index.html`) **directly from the asset layer, without invoking the Worker**. So `withSecurityHeaders()` never runs on the root document, while paths with no matching file (`/rules`, `/api/health`) do hit the Worker and get the headers. Diagnose by comparing:
+
+```bash
+curl -sI https://hnefatafl.hultberg.org/        | grep -i content-security-policy   # was empty
+curl -sI https://hnefatafl.hultberg.org/rules   | grep -i content-security-policy   # present
+```
+
+If `/` is bare while `/rules` carries the CSP, the Worker is being bypassed. The fix is `run_worker_first = true` under `[assets]` in `wrangler.toml` (and `wrangler.test.toml`), which forces the Worker to run on every request. See [ADR: 2026-05-29-security-response-headers.md](./decisions/2026-05-29-security-response-headers.md). Security headers themselves are set in `src/worker/middleware/security-headers.ts`.
+
 ### Header / HTML change deployed but the live site still shows the old version
 
-The root HTML is served through the Cloudflare edge cache (`cf-cache-status: HIT` on the response). After deploying a change to response headers or `index.html`, a stale cached copy can mask it — e.g. a [securityheaders.com](https://securityheaders.com/) rescan still showing the pre-change grade. Purge the cache before concluding the deploy failed:
+The root HTML is served through the Cloudflare edge cache (`cf-cache-status: HIT` on the response). Once the Worker bypass above is ruled out, a stale cached copy can still mask a change to response headers or `index.html` — e.g. a [securityheaders.com](https://securityheaders.com/) rescan showing the pre-change grade:
 
 ```bash
 curl -sI https://hnefatafl.hultberg.org/ | grep -i cf-cache-status   # HIT = serving cached
 ```
 
-Then purge via the Cloudflare dashboard (Caching → Configuration → Purge Everything) and re-check. Security response headers are set in `src/worker/middleware/security-headers.ts`.
+Purge via the Cloudflare dashboard (Caching → Configuration → Purge Everything) and re-check. Note: a purge does **not** fix the Worker-bypass case above — the re-fetched asset still skips the Worker.
 
 ---
 
