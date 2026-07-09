@@ -110,7 +110,7 @@ How-it-works documentation:
 4. Implement with tests (run tests + type checking continuously).
 5. Create a PR for review:
    - `/review-pr` — dispatcher, triages to light/standard/team (1–5 min, longer if escalated)
-   - `/review-pr-team` — force team review, skip triage (2–7 min)
+   - `/review-pr-team` — force full four-perspective review, skip triage (2–4 min)
    - See [pr-review-workflow.md](./REFERENCE/pr-review-workflow.md)
 
 ## TypeScript configuration
