@@ -156,6 +156,11 @@ service-account*.json
 .claude/session-state/current.md
 .claude/session-state/pr-*.md
 
+# Scheduled-task lock held by a running Claude Code session. Names the session
+# ID and PID of whichever machine holds it, so it is meaningless to any other
+# clone and conflicts on every pull.
+.claude/scheduled_tasks.lock
+
 # Per-clone override for the review-mode flag. The committed
 # .claude/project-config.json governs what cloners inherit; this local file
 # lets a maintainer run a different prReviewMode locally (e.g. "enabled" for
