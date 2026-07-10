@@ -73,7 +73,6 @@ How-it-works documentation:
 - [environment-setup.md](./REFERENCE/environment-setup.md) — Cloudflare resource setup, secrets, Custom Domain
 - [troubleshooting.md](./REFERENCE/troubleshooting.md) — Common issues
 - [decisions/](./REFERENCE/decisions/) — Architecture Decision Records (ADRs)
-- [TEMPLATE-UPDATES/](./REFERENCE/TEMPLATE-UPDATES/) — Migration packets for template improvements
 
 *Keep CLAUDE.md files short (<300 lines). Details belong in subdirectory files.*
 
